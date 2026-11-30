@@ -29,8 +29,6 @@ export async function POST(req: NextRequest) {
     }
 
     const lineItems = validItems.map((item: { title: string; variantTitle: string; price: string; qty: number; image?: string }) => {
-      const basePrice = parseFloat(item.price)
-      const finalPrice = isBundle ? basePrice * 0.8 : basePrice
       const name = item.variantTitle && item.variantTitle !== 'Default Title'
         ? `${item.title} — ${item.variantTitle}`
         : item.title
@@ -38,11 +36,11 @@ export async function POST(req: NextRequest) {
         price_data: {
           currency: 'gbp',
           product_data: {
-            name: isBundle ? `${name} (Bundle — 20% Off)` : name,
+            name,
             // Only pass images that are valid absolute URLs
             images: item.image && item.image.startsWith('https://') ? [item.image] : [],
           },
-          unit_amount: Math.round(finalPrice * 100),
+          unit_amount: Math.round(parseFloat(item.price) * 100),
         },
         quantity: item.qty,
       }
@@ -53,6 +51,22 @@ export async function POST(req: NextRequest) {
       0
     )
 
+    // For bundle: add a negative line item showing the 20% discount off the total
+    if (isBundle) {
+      const discountAmount = Math.round(subtotal * 0.2 * 100) // 20% off in pence
+      lineItems.push({
+        price_data: {
+          currency: 'gbp',
+          product_data: {
+            name: 'Bundle Discount (20% Off)',
+            images: [],
+          },
+          unit_amount: -discountAmount,
+        },
+        quantity: 1,
+      })
+    }
+
     const session = await stripe.checkout.sessions.create({
       // Omitting payment_method_types lets Stripe auto-detect all enabled methods
       // (card, Apple Pay, Google Pay, Klarna, etc.) — set them in your Stripe Dashboard
@@ -61,7 +75,7 @@ export async function POST(req: NextRequest) {
       success_url: `${BASE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${BASE_URL}/checkout`,
       shipping_address_collection: { allowed_countries: ['GB', 'US', 'CA', 'AU', 'IE', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'NO', 'DK'] },
-      shipping_options: subtotal >= 35
+      shipping_options: (isBundle ? subtotal * 0.8 : subtotal) >= 35
         ? [{ shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 0, currency: 'gbp' }, display_name: 'Free UK Delivery', delivery_estimate: { minimum: { unit: 'business_day', value: 2 }, maximum: { unit: 'business_day', value: 5 } } } }]
         : [
             { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 499, currency: 'gbp' }, display_name: 'Standard UK Delivery', delivery_estimate: { minimum: { unit: 'business_day', value: 2 }, maximum: { unit: 'business_day', value: 5 } } } },
