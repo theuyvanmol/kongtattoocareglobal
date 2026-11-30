@@ -70,7 +70,7 @@ export default function AddBundleButton({ bundleProducts, bundlePrice }: { bundl
       } else {
         window.location.href = '/checkout'
       }
-    } catch {
+    } catch (_e) {
       window.location.href = '/checkout'
     }
   }
