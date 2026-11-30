@@ -22,7 +22,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No items in cart' }, { status: 400 })
     }
 
-    const lineItems = items.map((item: { title: string; variantTitle: string; price: string; qty: number; image?: string }) => {
+    // Filter out any malformed items missing a title
+    const validItems = items.filter((item: { title?: string }) => item.title && item.title.trim())
+    if (validItems.length === 0) {
+      return NextResponse.json({ error: 'No valid items in cart' }, { status: 400 })
+    }
+
+    const lineItems = validItems.map((item: { title: string; variantTitle: string; price: string; qty: number; image?: string }) => {
       const basePrice = parseFloat(item.price)
       const finalPrice = isBundle ? basePrice * 0.8 : basePrice
       const name = item.variantTitle && item.variantTitle !== 'Default Title'
@@ -42,7 +48,7 @@ export async function POST(req: NextRequest) {
       }
     })
 
-    const subtotal = items.reduce(
+    const subtotal = validItems.reduce(
       (s: number, i: { price: string; qty: number }) => s + parseFloat(i.price) * i.qty,
       0
     )
