@@ -260,7 +260,7 @@ export default async function HomePage() {
 
           {/* CTA row */}
           <div className="reveal-child" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-            <Link href="/shop-all?c=bundles" className="btn btn-red" style={{ fontSize: 17, padding: '18px 48px', letterSpacing: '.06em', fontWeight: 900 }}>
+            <Link href="/bundle" className="btn btn-red" style={{ fontSize: 17, padding: '18px 48px', letterSpacing: '.06em', fontWeight: 900 }}>
               Claim 20% Off — Shop Bundle →
             </Link>
             <p style={{ fontSize: 12, color: 'var(--fg-50)' }}>Free UK shipping on all bundles · Limited stock</p>
