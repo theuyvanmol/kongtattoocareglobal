@@ -3,12 +3,18 @@ import Stripe from 'stripe'
 
 // STRIPE_SECRET_KEY is NEVER in code — only in Vercel env vars
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-02-24.acacia',
+  apiVersion: '2024-06-20',
 })
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.kongtattoocareglobal.com'
 
 export async function POST(req: NextRequest) {
+  // Guard: missing Stripe key
+  if (!process.env.STRIPE_SECRET_KEY) {
+    console.error('STRIPE_SECRET_KEY is not set')
+    return NextResponse.json({ error: 'Payment configuration error. Please contact support.' }, { status: 500 })
+  }
+
   try {
     const { items } = await req.json()
 
@@ -23,7 +29,8 @@ export async function POST(req: NextRequest) {
           name: item.variantTitle && item.variantTitle !== 'Default Title'
             ? `${item.title} — ${item.variantTitle}`
             : item.title,
-          images: item.image ? [item.image] : undefined,
+          // Only pass images that are valid absolute URLs (no localhost or Shopify CDN auth issues)
+          images: item.image && item.image.startsWith('https://') ? [item.image] : [],
         },
         unit_amount: Math.round(parseFloat(item.price) * 100),
       },
@@ -36,12 +43,13 @@ export async function POST(req: NextRequest) {
     )
 
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+      // Omitting payment_method_types lets Stripe auto-detect all enabled methods
+      // (card, Apple Pay, Google Pay, Klarna, etc.) — set them in your Stripe Dashboard
       line_items: lineItems,
       mode: 'payment',
       success_url: `${BASE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${BASE_URL}/checkout`,
-      shipping_address_collection: { allowed_countries: ['GB', 'US', 'CA', 'AU', 'IE', 'DE', 'FR'] },
+      shipping_address_collection: { allowed_countries: ['GB', 'US', 'CA', 'AU', 'IE', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'NO', 'DK'] },
       shipping_options: subtotal >= 35
         ? [{ shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 0, currency: 'gbp' }, display_name: 'Free UK Delivery', delivery_estimate: { minimum: { unit: 'business_day', value: 2 }, maximum: { unit: 'business_day', value: 5 } } } }]
         : [
@@ -49,6 +57,7 @@ export async function POST(req: NextRequest) {
             { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 999, currency: 'gbp' }, display_name: 'Express Delivery', delivery_estimate: { minimum: { unit: 'business_day', value: 1 }, maximum: { unit: 'business_day', value: 2 } } } },
           ],
       allow_promotion_codes: true,
+      billing_address_collection: 'auto',
       metadata: {
         source: 'kong-next',
         item_count: String(items.length),
@@ -56,8 +65,19 @@ export async function POST(req: NextRequest) {
     })
 
     return NextResponse.json({ url: session.url })
-  } catch (err) {
-    console.error('Stripe checkout error:', err)
-    return NextResponse.json({ error: 'Failed to create checkout session' }, { status: 500 })
+  } catch (err: unknown) {
+    const stripeErr = err as { type?: string; message?: string; statusCode?: number }
+    console.error('Stripe checkout error:', {
+      type: stripeErr?.type,
+      message: stripeErr?.message,
+      status: stripeErr?.statusCode,
+    })
+    // Surface Stripe-specific errors to help debug
+    const userMsg = stripeErr?.type === 'StripeAuthenticationError'
+      ? 'Payment system not configured correctly. Please contact support.'
+      : stripeErr?.type === 'StripeInvalidRequestError'
+      ? `Payment error: ${stripeErr.message}`
+      : 'Failed to create checkout session. Please try again.'
+    return NextResponse.json({ error: userMsg }, { status: 500 })
   }
 }
