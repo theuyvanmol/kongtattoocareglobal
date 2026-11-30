@@ -53,8 +53,26 @@ export default function AddBundleButton({ bundleProducts, bundlePrice }: { bundl
     setTimeout(() => setState('idle'), 3000)
   }
 
-  const goToCheckout = () => {
-    window.location.href = '/checkout'
+  const goToCheckout = async () => {
+    // Go straight to Stripe checkout with 20% bundle discount applied
+    const cart = getCart()
+    if (cart.length === 0) { window.location.href = '/checkout'; return }
+    setState('loading')
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: cart, isBundle: true }),
+      })
+      const data = await res.json()
+      if (data.url) {
+        window.location.href = data.url
+      } else {
+        window.location.href = '/checkout'
+      }
+    } catch {
+      window.location.href = '/checkout'
+    }
   }
 
   return (

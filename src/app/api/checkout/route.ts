@@ -16,26 +16,31 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { items } = await req.json()
+    const { items, isBundle } = await req.json()
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: 'No items in cart' }, { status: 400 })
     }
 
-    const lineItems = items.map((item: { title: string; variantTitle: string; price: string; qty: number; image?: string }) => ({
-      price_data: {
-        currency: 'gbp',
-        product_data: {
-          name: item.variantTitle && item.variantTitle !== 'Default Title'
-            ? `${item.title} — ${item.variantTitle}`
-            : item.title,
-          // Only pass images that are valid absolute URLs (no localhost or Shopify CDN auth issues)
-          images: item.image && item.image.startsWith('https://') ? [item.image] : [],
+    const lineItems = items.map((item: { title: string; variantTitle: string; price: string; qty: number; image?: string }) => {
+      const basePrice = parseFloat(item.price)
+      const finalPrice = isBundle ? basePrice * 0.8 : basePrice
+      const name = item.variantTitle && item.variantTitle !== 'Default Title'
+        ? `${item.title} — ${item.variantTitle}`
+        : item.title
+      return {
+        price_data: {
+          currency: 'gbp',
+          product_data: {
+            name: isBundle ? `${name} (Bundle — 20% Off)` : name,
+            // Only pass images that are valid absolute URLs
+            images: item.image && item.image.startsWith('https://') ? [item.image] : [],
+          },
+          unit_amount: Math.round(finalPrice * 100),
         },
-        unit_amount: Math.round(parseFloat(item.price) * 100),
-      },
-      quantity: item.qty,
-    }))
+        quantity: item.qty,
+      }
+    })
 
     const subtotal = items.reduce(
       (s: number, i: { price: string; qty: number }) => s + parseFloat(i.price) * i.qty,
