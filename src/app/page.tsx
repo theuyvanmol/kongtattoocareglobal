@@ -188,6 +188,59 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* ── FULL KONG BUNDLE ──────────────────────────────────────────────── */}
+      <section className="reveal-section" style={{ paddingBlock: '80px 100px', background: 'var(--bg3)', position: 'relative', overflow: 'hidden' }}>
+        {/* Background glow */}
+        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 700, height: 700, background: 'radial-gradient(circle, rgba(230,30,50,.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
+        <div className="wrap-wide cap" style={{ position: 'relative', zIndex: 1 }}>
+          {/* Header */}
+          <div className="reveal-child" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: 56 }}>
+            <span style={{ display: 'inline-block', background: 'var(--red)', color: '#fff', fontFamily: 'var(--font-barlow-condensed)', fontWeight: 800, fontSize: 11, letterSpacing: '.22em', textTransform: 'uppercase', padding: '5px 14px', borderRadius: 6, marginBottom: 20 }}>Limited Offer</span>
+            <h2 className="hed section-hed-mobile" style={{ fontSize: 'clamp(40px,6vw,88px)', lineHeight: 1, marginBottom: 16 }}>
+              The <em style={{ color: 'var(--red)', fontStyle: 'normal' }}>FULL</em>{' '}
+              <em style={{ color: 'var(--lime)', fontStyle: 'normal' }}>KONG</em> Bundle
+            </h2>
+            <p style={{ fontSize: 17, color: 'var(--fg-70)', maxWidth: 520, lineHeight: 1.6 }}>Everything you need for exceptional tattoo care — 7 products, one unstoppable routine.</p>
+            {/* 20% badge */}
+            <div style={{ marginTop: 24, display: 'inline-flex', alignItems: 'center', gap: 12, background: 'rgba(200,255,0,.08)', border: '1px solid rgba(200,255,0,.3)', borderRadius: 50, padding: '10px 24px' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--lime)" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span style={{ fontFamily: 'var(--font-barlow-condensed)', fontWeight: 900, fontSize: 20, color: 'var(--lime)', letterSpacing: '.04em' }}>20% OFF</span>
+              <span style={{ fontSize: 13, color: 'var(--fg-70)' }}>the full bundle</span>
+            </div>
+          </div>
+
+          {/* Bundle items grid */}
+          <div className="reveal-child" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))', gap: 12, marginBottom: 48 }}>
+            {[
+              { name: 'Numbing Cream', desc: 'Pain-free sessions', emoji: '🧊', qty: null },
+              { name: 'Renew Butter', desc: '150ml skin recovery', emoji: '🫙', qty: '150ml' },
+              { name: 'Glow Balm', desc: 'Deep nourishment', emoji: '✨', qty: '2 × 10g' },
+              { name: 'Relief Cream', desc: 'Post-session soothe', emoji: '💚', qty: null },
+              { name: 'Sealant Spray', desc: 'Locks in colour', emoji: '🔒', qty: null },
+              { name: 'Foam Cleanser', desc: 'Gentle daily wash', emoji: '🫧', qty: null },
+              { name: 'Sun Screen', desc: 'SPF protection', emoji: '☀️', qty: null },
+            ].map((item) => (
+              <div key={item.name} style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 14, padding: '20px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 8, transition: 'border-color .25s, background .25s' }} className="bundle-item-card">
+                <span style={{ fontSize: 28 }}>{item.emoji}</span>
+                {item.qty && (
+                  <span style={{ fontSize: 9, fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--lime)', background: 'rgba(200,255,0,.1)', padding: '2px 7px', borderRadius: 4 }}>{item.qty}</span>
+                )}
+                <div style={{ fontFamily: 'var(--font-barlow-condensed)', fontWeight: 900, fontSize: 15, textTransform: 'uppercase', letterSpacing: '.04em', lineHeight: 1.2 }}>{item.name}</div>
+                <div style={{ fontSize: 11, color: 'var(--fg-70)', lineHeight: 1.4 }}>{item.desc}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* CTA row */}
+          <div className="reveal-child" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+            <Link href="/shop-all?c=bundles" className="btn btn-red" style={{ fontSize: 17, padding: '18px 48px', letterSpacing: '.06em', fontWeight: 900 }}>
+              Claim 20% Off — Shop Bundle →
+            </Link>
+            <p style={{ fontSize: 12, color: 'var(--fg-50)' }}>Free UK shipping on all bundles · Limited stock</p>
+          </div>
+        </div>
+      </section>
+
       {/* ── UPSELL GRID (Complete Your Routine) ───────────────────────────── */}
       <section className="wrap-wide cap reveal-section" style={{ paddingBlock: '72px 96px', background: 'var(--bg2)' }}>
         <p className="lbl reveal-child">Frequently Bought Together</p>
@@ -553,6 +606,7 @@ export default async function HomePage() {
 
         /* Upsell cards */
         .upsell-card:hover { border-color: var(--lime) !important; transform: translateY(-4px) !important; }
+        .bundle-item-card:hover { border-color: rgba(200,255,0,.4) !important; background: rgba(200,255,0,.06) !important; }
 
         /* Step numbers */
         .step-num:hover { transform:scale(1.15) rotate(-5deg); box-shadow:0 0 24px rgba(230,30,50,.5); }
