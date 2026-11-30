@@ -209,27 +209,54 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Bundle items grid */}
-          <div className="reveal-child" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))', gap: 12, marginBottom: 48 }}>
-            {[
-              { name: 'Numbing Cream', desc: 'Pain-free sessions', emoji: '🧊', qty: null },
-              { name: 'Renew Butter', desc: '150ml skin recovery', emoji: '🫙', qty: '150ml' },
-              { name: 'Glow Balm', desc: 'Deep nourishment', emoji: '✨', qty: '2 × 10g' },
-              { name: 'Relief Cream', desc: 'Post-session soothe', emoji: '💚', qty: null },
-              { name: 'Sealant Spray', desc: 'Locks in colour', emoji: '🔒', qty: null },
-              { name: 'Foam Cleanser', desc: 'Gentle daily wash', emoji: '🫧', qty: null },
-              { name: 'Sun Screen', desc: 'SPF protection', emoji: '☀️', qty: null },
-            ].map((item) => (
-              <div key={item.name} style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 14, padding: '20px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 8, transition: 'border-color .25s, background .25s' }} className="bundle-item-card">
-                <span style={{ fontSize: 28 }}>{item.emoji}</span>
-                {item.qty && (
-                  <span style={{ fontSize: 9, fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--lime)', background: 'rgba(200,255,0,.1)', padding: '2px 7px', borderRadius: 4 }}>{item.qty}</span>
-                )}
-                <div style={{ fontFamily: 'var(--font-barlow-condensed)', fontWeight: 900, fontSize: 15, textTransform: 'uppercase', letterSpacing: '.04em', lineHeight: 1.2 }}>{item.name}</div>
-                <div style={{ fontSize: 11, color: 'var(--fg-70)', lineHeight: 1.4 }}>{item.desc}</div>
+          {/* Bundle items grid — matched from live Shopify products */}
+          {(() => {
+            const bundleSpec = [
+              { keywords: ['numbing', 'numb', 'rapid'], label: 'Numbing Cream', desc: 'Pain-free sessions', qty: null },
+              { keywords: ['butter', 'renew butter', '150'], label: 'Renew Butter', desc: '150ml skin recovery', qty: '150ml' },
+              { keywords: ['glow balm', 'balm'], label: 'Glow Balm', desc: 'Deep nourishment', qty: '2 × 10g' },
+              { keywords: ['relief', 'soothe', 'advance soap', 'soap'], label: 'Relief Cream', desc: 'Post-session care', qty: null },
+              { keywords: ['sealant', 'spray', 'instant'], label: 'Sealant Spray', desc: 'Locks in colour', qty: null },
+              { keywords: ['foam', 'cleanser', 'wash'], label: 'Foam Cleanser', desc: 'Gentle daily wash', qty: null },
+              { keywords: ['sun', 'screen', 'spf', 'defend', 'sunscreen'], label: 'Sun Screen', desc: 'SPF protection', qty: null },
+            ]
+            const matched = bundleSpec.map(spec => {
+              const hit = products.find(p => {
+                const t = p.title.toLowerCase()
+                const h = (p.handle || '').toLowerCase()
+                return spec.keywords.some(k => t.includes(k) || h.includes(k))
+              })
+              return { ...spec, product: hit || null }
+            })
+            return (
+              <div className="reveal-child bundle-grid-resp" style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 10, marginBottom: 48 }}>
+                {matched.map((item) => {
+                  const imgUrl = item.product?.images?.edges?.[0]?.node?.url
+                  const handle = item.product?.handle
+                  const inner = (
+                    <div key={item.label} style={{ background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column', transition: 'border-color .25s, background .25s' }} className="bundle-item-card">
+                      <div style={{ width: '100%', aspectRatio: '1/1', background: 'var(--bg2)', position: 'relative', overflow: 'hidden' }}>
+                        {imgUrl
+                          ? <Image src={imgUrl} alt={item.label} fill className="object-contain" style={{ padding: 8 }} />
+                          : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, opacity: .3 }}>K</div>
+                        }
+                        {item.qty && (
+                          <div style={{ position: 'absolute', top: 7, left: 7, fontSize: 9, fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: '#0a0a0a', background: 'var(--lime)', padding: '2px 6px', borderRadius: 4 }}>{item.qty}</div>
+                        )}
+                      </div>
+                      <div style={{ padding: '10px 10px 12px', textAlign: 'center' }}>
+                        <div style={{ fontFamily: 'var(--font-barlow-condensed)', fontWeight: 900, fontSize: 13, textTransform: 'uppercase', letterSpacing: '.03em', lineHeight: 1.2, marginBottom: 3 }}>{item.label}</div>
+                        <div style={{ fontSize: 10, color: 'var(--fg-70)', lineHeight: 1.4 }}>{item.desc}</div>
+                      </div>
+                    </div>
+                  )
+                  return handle
+                    ? <Link key={item.label} href={`/products/${handle}`} style={{ textDecoration: 'none' }}>{inner}</Link>
+                    : <div key={item.label}>{inner}</div>
+                })}
               </div>
-            ))}
-          </div>
+            )
+          })()}
 
           {/* CTA row */}
           <div className="reveal-child" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
@@ -607,6 +634,9 @@ export default async function HomePage() {
         /* Upsell cards */
         .upsell-card:hover { border-color: var(--lime) !important; transform: translateY(-4px) !important; }
         .bundle-item-card:hover { border-color: rgba(200,255,0,.4) !important; background: rgba(200,255,0,.06) !important; }
+        @media (max-width: 900px) { .bundle-grid-resp { grid-template-columns: repeat(4,1fr) !important; } }
+        @media (max-width: 600px) { .bundle-grid-resp { grid-template-columns: repeat(3,1fr) !important; gap: 8px !important; } }
+        @media (max-width: 400px) { .bundle-grid-resp { grid-template-columns: repeat(2,1fr) !important; } }
 
         /* Step numbers */
         .step-num:hover { transform:scale(1.15) rotate(-5deg); box-shadow:0 0 24px rgba(230,30,50,.5); }
