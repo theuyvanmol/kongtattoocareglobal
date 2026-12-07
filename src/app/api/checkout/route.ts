@@ -51,20 +51,22 @@ export async function POST(req: NextRequest) {
       0
     )
 
-    // For bundle: add a negative line item showing the 20% discount off the total
+    // For bundle: get or create a reusable 20% off coupon, then apply via discounts array
+    let bundleDiscounts: { coupon: string }[] | undefined
     if (isBundle) {
-      const discountAmount = Math.round(subtotal * 0.2 * 100) // 20% off in pence
-      lineItems.push({
-        price_data: {
+      const couponId = 'KONG_BUNDLE_20'
+      try {
+        await stripe.coupons.retrieve(couponId)
+      } catch {
+        await stripe.coupons.create({
+          id: couponId,
+          percent_off: 20,
+          duration: 'forever',
+          name: 'Bundle Discount — 20% Off',
           currency: 'gbp',
-          product_data: {
-            name: 'Bundle Discount (20% Off)',
-            images: [],
-          },
-          unit_amount: -discountAmount,
-        },
-        quantity: 1,
-      })
+        })
+      }
+      bundleDiscounts = [{ coupon: couponId }]
     }
 
     const session = await stripe.checkout.sessions.create({
@@ -81,7 +83,10 @@ export async function POST(req: NextRequest) {
             { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 499, currency: 'gbp' }, display_name: 'Standard UK Delivery', delivery_estimate: { minimum: { unit: 'business_day', value: 2 }, maximum: { unit: 'business_day', value: 5 } } } },
             { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 999, currency: 'gbp' }, display_name: 'Express Delivery', delivery_estimate: { minimum: { unit: 'business_day', value: 1 }, maximum: { unit: 'business_day', value: 2 } } } },
           ],
-      allow_promotion_codes: true,
+      // Bundle applies a 20% coupon; non-bundle allows manual promo codes
+      ...(bundleDiscounts
+        ? { discounts: bundleDiscounts }
+        : { allow_promotion_codes: true }),
       billing_address_collection: 'auto',
       metadata: {
         source: 'kong-next',
