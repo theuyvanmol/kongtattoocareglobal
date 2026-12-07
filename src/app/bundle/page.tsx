@@ -26,7 +26,7 @@ const BUNDLE_SPEC = [
   { keywords: ['tattoo butter', 'renew butter', '150g', '150'], label: 'Renew Tattoo Butter', shortLabel: 'Tattoo Butter', desc: 'Deep recovery & long-lasting moisture', qty: '150g' },
   { keywords: ['glow balm', 'tattoo balm', 'balm'], label: 'Glow Tattoo Balm', shortLabel: 'Glow Balm', desc: 'Intense nourishment & colour vibrancy', qty: '2 × 10g' },
   { keywords: ['relief cream', 'renew cream', 'advance soap', 'relief'], label: 'Renew Relief Cream', shortLabel: 'Relief Cream', desc: 'Soothes redness & accelerates healing', qty: null },
-  { keywords: ['sealant', 'tattoo sealant', 'instant spray'], label: 'Tattoo Sealant Spray', shortLabel: 'Sealant Spray', desc: 'Locks in colour & protects fresh ink', qty: '110ml' },
+  { keywords: ['sealant', 'tattoo sealant', 'sealant spray'], label: 'Tattoo Sealant Spray', shortLabel: 'Sealant Spray', desc: 'Locks in colour & protects fresh ink', qty: '110ml' },
   { keywords: ['foam cleanser', 'foam', 'cleanser', 'wash'], label: 'Glow Foam Cleanser', shortLabel: 'Foam Cleanser', desc: 'Gentle pH-balanced daily cleanse', qty: '185ml' },
   { keywords: ['suncream', 'sunscreen', 'spf', 'defend', 'hydrating sun'], label: 'Defend Hydrating Suncream', shortLabel: 'Suncream SPF30', desc: 'SPF30 protection that preserves tattoo colour', qty: '50g' },
 ]

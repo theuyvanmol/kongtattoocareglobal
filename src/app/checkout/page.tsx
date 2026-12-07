@@ -37,10 +37,15 @@ export default function CheckoutPage() {
     if (cart.length === 0) return
     setLoading(true); setError('')
     try {
+      // Auto-detect bundle: if cart has 7+ items matching bundle keywords, apply 20% discount
+      const BUNDLE_KEYWORDS = ['rapid', 'numbing', 'tattoo butter', '150g', 'balm', 'relief', 'sealant', 'foam cleanser', 'foam', 'suncream', 'sunscreen', 'spf']
+      const isBundle = cart.length >= 7 && cart.every(item =>
+        BUNDLE_KEYWORDS.some(k => item.title.toLowerCase().includes(k))
+      )
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: cart }),
+        body: JSON.stringify({ items: cart, isBundle }),
       })
       const d = await res.json()
       if (d.url) {
