@@ -10,6 +10,7 @@ interface BundleProduct {
   price: string
   image: string
   handle: string
+  cartQty?: number
 }
 
 function getCart(): CartItem[] {
@@ -31,9 +32,10 @@ export default function AddBundleButton({ bundleProducts, bundlePrice }: { bundl
     const cart = getCart()
 
     bundleProducts.forEach(bp => {
+      const addQty = bp.cartQty || 1
       const existing = cart.findIndex(i => i.variantId === bp.variantId)
       if (existing > -1) {
-        cart[existing].qty++
+        cart[existing].qty += addQty
       } else {
         cart.push({
           variantId: bp.variantId,
@@ -41,7 +43,7 @@ export default function AddBundleButton({ bundleProducts, bundlePrice }: { bundl
           title: bp.title,
           variantTitle: bp.variantTitle,
           price: bp.price,
-          qty: 1,
+          qty: addQty,
           image: bp.image,
           handle: bp.handle,
         })

@@ -39,7 +39,8 @@ export default function CheckoutPage() {
     try {
       // Auto-detect bundle: if cart has 7+ items matching bundle keywords, apply 20% discount
       const BUNDLE_KEYWORDS = ['rapid', 'numbing', 'tattoo butter', '150g', 'balm', 'relief', 'sealant', 'foam cleanser', 'foam', 'suncream', 'sunscreen', 'spf']
-      const isBundle = cart.length >= 7 && cart.every(item =>
+      const totalItems = cart.reduce((s, i) => s + i.qty, 0)
+      const isBundle = totalItems >= 8 && cart.length >= 7 && cart.every(item =>
         BUNDLE_KEYWORDS.some(k => item.title.toLowerCase().includes(k))
       )
       const res = await fetch('/api/checkout', {

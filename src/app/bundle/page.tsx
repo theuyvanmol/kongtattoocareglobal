@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 const BUNDLE_SPEC = [
   { handle: 'rapid-cream-15g', label: 'Rapid Numbing Cream', shortLabel: 'Numbing Cream', desc: 'Pain-free sessions from start to finish', qty: null },
   { handle: 'tattoo-butter-150g', label: 'Renew Tattoo Butter', shortLabel: 'Tattoo Butter', desc: 'Deep recovery & long-lasting moisture', qty: '150g' },
-  { handle: 'tattoo-balm-10g', label: 'Glow Tattoo Balm', shortLabel: 'Glow Balm', desc: 'Intense nourishment & colour vibrancy', qty: '2 × 10g' },
+  { handle: 'tattoo-balm-10g', label: 'Glow Tattoo Balm', shortLabel: 'Glow Balm', desc: 'Intense nourishment & colour vibrancy', qty: '2 × 10g', cartQty: 2 },
   { handle: 'relief-cream-30g', label: 'Renew Relief Cream', shortLabel: 'Relief Cream', desc: 'Soothes redness & accelerates healing', qty: null },
   { handle: 'tattoo-sealant-spray', label: 'Tattoo Sealant Spray', shortLabel: 'Sealant Spray', desc: 'Locks in colour & protects fresh ink', qty: '110ml' },
   { handle: 'foam-cleanser', label: 'Glow Foam Cleanser', shortLabel: 'Foam Cleanser', desc: 'Gentle pH-balanced daily cleanse', qty: '185ml' },
@@ -58,11 +58,12 @@ export default async function BundlePage() {
         price: v.price?.amount || p.priceRange.minVariantPrice.amount,
         image: p.images.edges[0]?.node?.url || '',
         handle: p.handle,
+        cartQty: (m as { cartQty?: number }).cartQty || 1,
       }
     })
 
-  // Calculate bundle price with 20% off
-  const fullPrice = bundleProducts.reduce((s, bp) => s + parseFloat(bp.price), 0)
+  // Calculate bundle price with 20% off (account for qty > 1)
+  const fullPrice = bundleProducts.reduce((s, bp) => s + parseFloat(bp.price) * bp.cartQty, 0)
   const bundlePrice = fullPrice * 0.8
 
   const jsonLd = {
