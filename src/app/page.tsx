@@ -216,7 +216,7 @@ export default async function HomePage() {
               { keywords: ['butter', 'renew butter', '150'], label: 'Renew Butter', desc: '150ml skin recovery', qty: '150ml' },
               { keywords: ['glow balm', 'balm'], label: 'Glow Balm', desc: 'Deep nourishment', qty: '2 × 10g' },
               { keywords: ['relief', 'soothe', 'advance soap', 'soap'], label: 'Relief Cream', desc: 'Post-session care', qty: null },
-              { keywords: ['sealant', 'spray', 'instant'], label: 'Sealant Spray', desc: 'Locks in colour', qty: null },
+              { keywords: ['tattoo sealant spray', 'sealant spray'], label: 'Sealant Spray', desc: 'Locks in colour', qty: null },
               { keywords: ['foam', 'cleanser', 'wash'], label: 'Foam Cleanser', desc: 'Gentle daily wash', qty: null },
               { keywords: ['sun', 'screen', 'spf', 'defend', 'sunscreen'], label: 'Sun Screen', desc: 'SPF protection', qty: null },
             ]

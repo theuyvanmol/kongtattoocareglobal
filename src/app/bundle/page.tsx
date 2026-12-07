@@ -21,27 +21,26 @@ export const metadata: Metadata = {
   },
 }
 
+// Keywords matched against Shopify product titles (exact titles from store):
+// "Rapid Cream 15g", "Tattoo Butter 150g", "Tattoo Balm 10g", "Relief Cream 30g",
+// "Tattoo Sealant Spray", "Foam Cleanser", "Hydrating Suncream SPF30"
 const BUNDLE_SPEC = [
-  { keywords: ['rapid', 'numbing', 'numb cream'], label: 'Rapid Numbing Cream', shortLabel: 'Numbing Cream', desc: 'Pain-free sessions from start to finish', qty: null },
-  { keywords: ['tattoo butter', 'renew butter', '150g', '150'], label: 'Renew Tattoo Butter', shortLabel: 'Tattoo Butter', desc: 'Deep recovery & long-lasting moisture', qty: '150g' },
-  { keywords: ['glow balm', 'tattoo balm', 'balm'], label: 'Glow Tattoo Balm', shortLabel: 'Glow Balm', desc: 'Intense nourishment & colour vibrancy', qty: '2 × 10g' },
-  { keywords: ['relief cream', 'renew cream', 'advance soap', 'relief'], label: 'Renew Relief Cream', shortLabel: 'Relief Cream', desc: 'Soothes redness & accelerates healing', qty: null },
-  { keywords: ['sealant', 'tattoo sealant', 'sealant spray', 'instant spray', 'instant'], label: 'Tattoo Sealant Spray', shortLabel: 'Sealant Spray', desc: 'Locks in colour & protects fresh ink', qty: '110ml' },
-  { keywords: ['foam cleanser', 'foam', 'cleanser', 'wash'], label: 'Glow Foam Cleanser', shortLabel: 'Foam Cleanser', desc: 'Gentle pH-balanced daily cleanse', qty: '185ml' },
-  { keywords: ['suncream', 'sunscreen', 'spf', 'defend', 'hydrating sun'], label: 'Defend Hydrating Suncream', shortLabel: 'Suncream SPF30', desc: 'SPF30 protection that preserves tattoo colour', qty: '50g' },
+  { handle: 'rapid-cream-15g', label: 'Rapid Numbing Cream', shortLabel: 'Numbing Cream', desc: 'Pain-free sessions from start to finish', qty: null },
+  { handle: 'tattoo-butter-150g', label: 'Renew Tattoo Butter', shortLabel: 'Tattoo Butter', desc: 'Deep recovery & long-lasting moisture', qty: '150g' },
+  { handle: 'tattoo-balm-10g', label: 'Glow Tattoo Balm', shortLabel: 'Glow Balm', desc: 'Intense nourishment & colour vibrancy', qty: '2 × 10g' },
+  { handle: 'relief-cream-30g', label: 'Renew Relief Cream', shortLabel: 'Relief Cream', desc: 'Soothes redness & accelerates healing', qty: null },
+  { handle: 'tattoo-sealant-spray', label: 'Tattoo Sealant Spray', shortLabel: 'Sealant Spray', desc: 'Locks in colour & protects fresh ink', qty: '110ml' },
+  { handle: 'foam-cleanser', label: 'Glow Foam Cleanser', shortLabel: 'Foam Cleanser', desc: 'Gentle pH-balanced daily cleanse', qty: '185ml' },
+  { handle: 'hydrating-suncream-spf30', label: 'Defend Hydrating Suncream', shortLabel: 'Suncream SPF30', desc: 'SPF30 protection that preserves tattoo colour', qty: '50g' },
 ]
 
 export default async function BundlePage() {
   let products: Awaited<ReturnType<typeof getProducts>> = []
   try { products = await getProducts(50) } catch {}
 
-  // Match each bundle slot to a real Shopify product
+  // Match each bundle slot to a real Shopify product by exact handle
   const matched = BUNDLE_SPEC.map(spec => {
-    const hit = products.find(p => {
-      const t = p.title.toLowerCase()
-      const h = (p.handle || '').toLowerCase()
-      return spec.keywords.some(k => t.includes(k) || h.includes(k))
-    })
+    const hit = products.find(p => p.handle === spec.handle)
     return { ...spec, product: hit || null }
   })
 
