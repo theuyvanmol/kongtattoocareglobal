@@ -9,17 +9,24 @@ interface Customer {
   totalSpent: number
   created: string
   acceptsMarketing: boolean
+  phone?: string
+  country?: string
+  city?: string
+  lastOrder?: string
+  codes?: string[]
 }
 
 export default function AdminCustomers() {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [loading, setLoading] = useState(true)
+  const [err, setErr] = useState('')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
 
   useEffect(() => {
     fetch('/api/admin/customers').then(r => r.json()).then(d => {
       setCustomers(d.customers || [])
+      if (d.error) setErr(d.error)
       setLoading(false)
     })
   }, [])
@@ -36,7 +43,7 @@ export default function AdminCustomers() {
 
   const fmtDate = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
   const totalSpentAll = customers.reduce((s, c) => s + c.totalSpent, 0)
-  const marketingCount = customers.filter(c => c.acceptsMarketing).length
+  const marketingCount = customers.filter(c => c.ordersCount > 1).length
 
   return (
     <>
@@ -54,7 +61,7 @@ export default function AdminCustomers() {
         </div>
         <div className="adm-stat lime">
           <b>{marketingCount}</b>
-          <span>Marketing subscribers</span>
+          <span>Repeat buyers</span>
         </div>
         <div className="adm-stat red">
           <b>£{totalSpentAll.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>
@@ -71,11 +78,11 @@ export default function AdminCustomers() {
         />
         <select value={filter} onChange={e => setFilter(e.target.value)}>
           <option value="all">All customers</option>
-          <option value="marketing">Marketing subscribers</option>
           <option value="repeat">Repeat buyers</option>
         </select>
       </div>
 
+      {err && <div className="adm-empty" style={{ color: '#e88' }}>Stripe: {err}</div>}
       {loading ? (
         <div className="adm-loading">Loading customers…</div>
       ) : (
@@ -85,27 +92,28 @@ export default function AdminCustomers() {
               <tr>
                 <th>Customer</th>
                 <th>Email</th>
-                <th>Joined</th>
+                <th>Phone</th>
+                <th>Location</th>
+                <th>Codes used</th>
+                <th>First order</th>
                 <th>Orders</th>
                 <th>Total spent</th>
-                <th>Marketing</th>
+                
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
-                <tr><td colSpan={6}><div className="adm-empty">No customers found</div></td></tr>
+                <tr><td colSpan={8}><div className="adm-empty">No customers found</div></td></tr>
               ) : filtered.map(c => (
                 <tr key={c.id}>
                   <td style={{ color: '#fff', fontWeight: 500 }}>{c.name || 'Guest'}</td>
                   <td className="adm-muted">{c.email}</td>
+                  <td className="adm-muted">{c.phone || '—'}</td>
+                  <td className="adm-muted">{[c.city, c.country].filter(Boolean).join(', ') || '—'}</td>
+                  <td className="adm-muted">{c.codes && c.codes.length ? c.codes.join(', ') : '—'}</td>
                   <td className="adm-muted">{fmtDate(c.created)}</td>
                   <td style={{ color: c.ordersCount > 1 ? '#C8FF00' : '#ccc' }}>{c.ordersCount}</td>
                   <td style={{ color: '#C8FF00', fontWeight: 600 }}>£{c.totalSpent.toFixed(2)}</td>
-                  <td>
-                    {c.acceptsMarketing
-                      ? <span className="adm-badge active">Subscribed</span>
-                      : <span className="adm-badge archived">No</span>}
-                  </td>
                 </tr>
               ))}
             </tbody>
