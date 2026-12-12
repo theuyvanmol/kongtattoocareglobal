@@ -65,6 +65,12 @@ export default function Nav({ active }: { active?: string }) {
                 {l.label}
               </Link>
             ))}
+            <Link href="/login" onClick={() => setOpen(false)} aria-current={active === '/login' ? 'page' : undefined}>
+              Customer login
+            </Link>
+            <Link href="/admin-login" onClick={() => setOpen(false)} rel="nofollow">
+              Team login
+            </Link>
             <Link className="nav-cart" href="/checkout" onClick={() => setOpen(false)} aria-label={`Cart, ${count} item${count === 1 ? '' : 's'}`}>
               Cart {count > 0 && <b>{count}</b>}
             </Link>
