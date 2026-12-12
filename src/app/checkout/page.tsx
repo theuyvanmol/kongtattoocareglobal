@@ -68,125 +68,62 @@ export default function CheckoutPage() {
   return (
     <>
       <Nav />
-      <div style={{ paddingTop: 100 }}>
-        <div className="wrap-wide cap" style={{ paddingTop: 40, paddingBottom: 96 }}>
-          <p className="lbl mb-2">Your Order</p>
-          <h1 className="hed text-[clamp(36px,6vw,56px)] mb-10">Cart</h1>
+      <main id="main" className="zs standalone">
+        <section className="section cart-page" aria-labelledby="cart-title">
+          <span className="eyebrow">Your order</span>
+          <h1 id="cart-title">Cart</h1>
 
           {cart.length === 0 ? (
-            <div className="text-center py-24" style={{ color: 'var(--fg-40)' }}>
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="mx-auto mb-4"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              <p className="text-lg mb-6">Your cart is empty</p>
-              <a href="/shop" className="btn btn-red">Start Shopping</a>
+            <div className="cart-empty">
+              <p className="lead">Your cart is empty.</p>
+              <a href="/shop" className="button solid">Start shopping</a>
+              <a href="/bundle" className="button">See the full bundle, 20% off</a>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
-              {/* Cart items */}
-              <div className="lg:col-span-2 flex flex-col gap-4">
+            <div className="cart-grid">
+              <ul className="cart-list" aria-label="Items in your cart">
                 {cart.map(item => (
-                  <div key={item.variantId} className="flex gap-4 p-4 rounded-xl" style={{ background: 'var(--bg2)', border: '1px solid var(--rule)' }}>
-                    <div className="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0" style={{ background: 'var(--bg3)' }}>
-                      {item.image && <Image src={item.image} alt={item.title} fill className="object-cover" sizes="80px" />}
+                  <li key={item.variantId} className="cart-item">
+                    <div className="cart-thumb">
+                      {item.image && <Image src={item.image} alt={item.title} fill className="object-cover" sizes="96px" />}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <a href={`/products/${item.handle}`} className="font-semibold text-sm hover:text-[var(--lime)] transition-colors">{item.title}</a>
-                      {item.variantTitle !== 'Default Title' && (
-                        <p className="text-xs mt-0.5" style={{ color: 'var(--fg-40)' }}>{item.variantTitle}</p>
-                      )}
-                      <div className="flex items-center justify-between mt-3">
-                        <div className="flex items-center gap-1 rounded-lg overflow-hidden" style={{ border: '1px solid var(--rule)' }}>
-                          <button onClick={() => update(item.variantId, -1)} className="w-8 h-8 text-sm grid place-items-center hover:bg-[var(--bg3)]">−</button>
-                          <span className="text-sm font-bold w-6 text-center">{item.qty}</span>
-                          <button onClick={() => update(item.variantId, 1)} className="w-8 h-8 text-sm grid place-items-center hover:bg-[var(--bg3)]">+</button>
+                    <div className="cart-info">
+                      <a href={`/products/${item.handle}`} className="cart-title">{item.title}</a>
+                      {item.variantTitle !== 'Default Title' && <small>{item.variantTitle}</small>}
+                      <div className="cart-row">
+                        <div className="qty" role="group" aria-label={`Quantity for ${item.title}`}>
+                          <button type="button" onClick={() => update(item.variantId, -1)} aria-label={`Remove one ${item.title}`}>−</button>
+                          <span aria-live="polite">{item.qty}</span>
+                          <button type="button" onClick={() => update(item.variantId, 1)} aria-label={`Add one ${item.title}`}>+</button>
                         </div>
-                        <span className="font-bold" style={{ color: 'var(--lime)', fontFamily: 'var(--font-barlow-condensed)', fontSize: 18 }}>
-                          £{(parseFloat(item.price) * item.qty).toFixed(2)}
-                        </span>
+                        <strong>£{(parseFloat(item.price) * item.qty).toFixed(2)}</strong>
                       </div>
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
-              {/* Summary */}
-              <div className="rounded-xl p-6 sticky top-28" style={{ background: 'var(--bg2)', border: '1px solid var(--rule)' }}>
-                <h2 className="font-bold text-xl mb-5" style={{ fontFamily: 'var(--font-barlow-condensed)' }}>Order Summary</h2>
-                <div className="flex flex-col gap-3 mb-5">
-                  <div className="flex justify-between text-sm">
-                    <span style={{ color: 'var(--fg-70)' }}>Subtotal</span>
-                    <span>£{subtotal.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span style={{ color: 'var(--fg-70)' }}>Shipping</span>
-                    <span style={{ color: freeShipping ? 'var(--lime)' : 'inherit' }}>
-                      {freeShipping ? 'FREE' : `£${shipping.toFixed(2)}`}
-                    </span>
-                  </div>
-                  {!freeShipping && (
-                    <p className="text-xs py-2 px-3 rounded-lg" style={{ background: 'var(--lime-g)', color: 'var(--lime)' }}>
-                      Add £{(35 - subtotal).toFixed(2)} more for free shipping!
-                    </p>
-                  )}
-                  <div className="border-t pt-3 flex justify-between font-bold text-lg" style={{ borderColor: 'var(--rule)' }}>
-                    <span>Total</span>
-                    <span style={{ fontFamily: 'var(--font-barlow-condensed)', fontSize: 22 }}>£{total.toFixed(2)}</span>
-                  </div>
-                </div>
-                {error && (
-                  <p className="text-sm mb-3 p-3 rounded-lg" style={{ background: 'rgba(230,30,50,.1)', color: 'var(--red)' }}>{error}</p>
-                )}
-                <button
-                  onClick={handleCheckout}
-                  disabled={loading}
-                  className="btn btn-lime w-full text-base"
-                >
-                  {loading ? 'Processing…' : 'Proceed to Checkout →'}
+              <aside className="cart-summary" aria-labelledby="summary-title">
+                <h2 id="summary-title">Order summary</h2>
+                <dl>
+                  <div><dt>Subtotal</dt><dd>£{subtotal.toFixed(2)}</dd></div>
+                  <div><dt>Shipping</dt><dd className={freeShipping ? 'free' : ''}>{freeShipping ? 'FREE' : `£${shipping.toFixed(2)}`}</dd></div>
+                </dl>
+                {!freeShipping && <p className="cart-note">Add £{(35 - subtotal).toFixed(2)} more for free UK delivery.</p>}
+                <p className="cart-total"><span>Total</span><strong>£{total.toFixed(2)}</strong></p>
+                <p className="cart-note">Discount codes, including the 20% full bundle offer, are applied at checkout.</p>
+                {error && <p className="cart-error" role="alert">{error}</p>}
+                <button type="button" onClick={handleCheckout} disabled={loading} className="button solid cart-pay">
+                  {loading ? 'Processing…' : 'Proceed to checkout'}
                 </button>
-                <p className="text-xs text-center mt-3" style={{ color: 'var(--fg-40)' }}>
-                  Secure checkout — pay your way. Redirected to complete payment.
-                </p>
-                {/* Payment options */}
-                <div className="mt-5">
-                  <p className="text-center text-[10px] mb-3" style={{ color: 'var(--fg-40)', fontFamily: 'var(--font-barlow-condensed)', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>We Accept</p>
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    {[
-                      { label: 'Visa', bg: '#1a1f71', color: '#fff', w: 48 },
-                      { label: 'Mastercard', bg: '#252525', color: '#fff', w: 54 },
-                      { label: 'Amex', bg: '#007bc1', color: '#fff', w: 54 },
-                      { label: 'Apple Pay', bg: '#000', color: '#fff', w: 60 },
-                      { label: 'Google Pay', bg: '#fff', color: '#000', w: 64, border: true },
-                      { label: 'Klarna', bg: '#ffb3c7', color: '#000', w: 56 },
-                      { label: 'Revolut Pay', bg: '#191c1f', color: '#fff', w: 72 },
-                    ].map(p => (
-                      <div
-                        key={p.label}
-                        style={{
-                          background: p.bg, color: p.color,
-                          borderRadius: 6, padding: '4px 8px',
-                          fontSize: 10, fontWeight: 800,
-                          fontFamily: 'var(--font-barlow-condensed)',
-                          letterSpacing: '.04em',
-                          border: p.border ? '1px solid #ddd' : '1px solid transparent',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {p.label}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex items-center justify-center gap-3 mt-4" style={{ color: 'var(--fg-40)', fontSize: 11 }}>
-                  <span>🔒 Secure</span>
-                  <span>·</span>
-                  <span>SSL Encrypted</span>
-                  <span>·</span>
-                  <span>30-day returns</span>
-                </div>
-              </div>
+                <p className="cart-fine">Secure checkout. You will be redirected to complete payment.</p>
+                <p className="cart-pay-methods">Visa · Mastercard · Amex · Apple Pay · Google Pay · Klarna · Revolut Pay</p>
+                <p className="cart-fine">Secure · SSL encrypted · 30-day returns</p>
+              </aside>
             </div>
           )}
-        </div>
-      </div>
+        </section>
+      </main>
       <Footer />
     </>
   )
