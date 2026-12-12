@@ -69,7 +69,8 @@ export function zsCollection(title: string): string {
 export function fixLinks(html: string, products: ShopifyProduct[]): string {
   let out = html.replace(/href="\/products\/([a-z0-9-]+)\/"/g, (_m, slug: string) => {
     const p = shopifyForZsSlug(slug, products)
-    return p ? `href="/products/${p.handle}"` : 'href="/shop"'
+    const handle = p ? p.handle : KNOWN_HANDLES[slug]
+    return handle ? `href="/products/${handle}"` : 'href="/shop"'
   })
   out = out
     .replace(/href="\/shop\/\?/g, 'href="/shop?')
@@ -79,3 +80,18 @@ export function fixLinks(html: string, products: ShopifyProduct[]): string {
 }
 
 export const SITE_URL = 'https://www.kongtattoocareglobal.com'
+
+// Live Shopify handles, used only if the Shopify list can't be fetched, so links still reach real product pages.
+export const KNOWN_HANDLES: Record<string, string> = {
+  'glow-foam-cleanser-185ml': 'foam-cleanser',
+  'numb-rapid-cream-15g': 'rapid-cream-15g',
+  'defend-hydrating-suncream-50g': 'hydrating-suncream-spf30',
+  'renew-relief-cream-30g': 'relief-cream-30g',
+  'glow-tattoo-balm-50g': 'tattoo-balm-50g',
+  'renew-repair-serum-60ml': 'repair-serum',
+  'glow-tattoo-balm-10g': 'tattoo-balm-10g',
+  'defend-piercing-aftercare-60ml': 'piercing-aftercare-spray',
+  'expert-tattoo-glide-150g': 'expert-tattoo-glide',
+  'renew-tattoo-sealant-110ml': 'tattoo-sealant-spray',
+  'renew-tattoo-butter-150g': 'tattoo-butter-150g',
+}

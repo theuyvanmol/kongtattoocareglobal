@@ -4,7 +4,7 @@ import Footer from '@/components/Footer'
 import ZsShop from '@/components/ZsShop'
 import type { ShopItem } from '@/components/ZsShop'
 import { getProducts, formatMoney } from '@/lib/shopify'
-import { ZS_TONES, SITE_URL, zsCollection, zsForTitle } from '@/lib/zs'
+import { ZS_TONES, SITE_URL, KNOWN_HANDLES, zsCollection, zsForTitle } from '@/lib/zs'
 import { PAGE_META } from '@/lib/zs-html'
 import { ZS_CATALOGUE } from '@/lib/zs'
 import type { ShopifyProduct } from '@/lib/types'
@@ -48,7 +48,7 @@ export default async function ShopPage() {
   } else {
     // Shopify unreachable: show the range without buying links to missing handles
     items = ZS_CATALOGUE.map((z) => ({
-      handle: z.slug,
+      handle: KNOWN_HANDLES[z.slug] || z.slug,
       title: z.name,
       size: z.size,
       cat: z.cat,
