@@ -6,7 +6,10 @@ function enc(s: string): BufferSource {
   return new TextEncoder().encode(s) as unknown as BufferSource
 }
 function toHex(buf: ArrayBuffer) {
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+  const bytes = new Uint8Array(buf)
+  let out = ''
+  for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, '0')
+  return out
 }
 async function sign(payload: string, secret: string) {
   const key = await crypto.subtle.importKey('raw', enc(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
