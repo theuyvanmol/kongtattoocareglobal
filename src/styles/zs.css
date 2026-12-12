@@ -58,3 +58,4 @@ html.zs-motion .zs .collection-promo--reveal .collection-promo__copy{transform:n
 html.zs-motion .zs .hero,html.zs-motion .zs .banner,html.zs-motion .zs .collection-promo{overflow:hidden}
 html.zs-motion .zs .tile .photo,html.zs-motion .zs .amb-photo,html.zs-motion .zs .product-gallery figure{overflow:hidden}
 @media(prefers-reduced-motion:reduce){html .zs [data-rv]{opacity:1!important;transform:none!important}}
+@media(min-width:851px){.zs .menu{display:none}}
