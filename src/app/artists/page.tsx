@@ -56,7 +56,7 @@ export default function ArtistsPage() {
         <section className="section">
           <h2>Are you a tattoo artist?</h2>
           <p className="lead">Want to work with KONG? Message us on Instagram and tell us about your studio.</p>
-          <a className="button" href="https://instagram.com/kongtattoocare" target="_blank" rel="noopener noreferrer">Message KONG on Instagram</a>
+          <a className="button" href="https://www.instagram.com/kongtattoocare_uk/" target="_blank" rel="noopener noreferrer">Message KONG on Instagram</a>
           <p className="lead"><Link className="under" href="/shop">Shop KONG aftercare</Link></p>
         </section>
       </main>

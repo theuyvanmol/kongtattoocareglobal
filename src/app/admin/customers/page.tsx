@@ -14,10 +14,12 @@ interface Customer {
 export default function AdminCustomers() {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [loading, setLoading] = useState(true)
+  const [subs, setSubs] = useState<{ email: string; date: string }[]>([])
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
 
   useEffect(() => {
+    fetch('/api/admin/subscribers').then(r => r.json()).then(d => setSubs(d.subscribers || [])).catch(() => {})
     fetch('/api/admin/customers').then(r => r.json()).then(d => {
       setCustomers(d.customers || [])
       setLoading(false)
@@ -112,6 +114,17 @@ export default function AdminCustomers() {
           </table>
         </div>
       )}
+      <div className="adm-card" style={{ marginTop: 24 }}>
+        <div className="adm-card-title">Newsletter subscribers ({subs.length})</div>
+        {subs.length === 0 ? <div className="adm-muted">No sign-ups yet.</div> : (
+          <>
+            <div style={{ maxHeight: 260, overflow: 'auto', fontSize: 13 }}>
+              {subs.map(x => <div key={x.email} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid #1a1a1a' }}><span>{x.email}</span><span className="adm-muted">{fmtDate(x.date)}</span></div>)}
+            </div>
+            <button className="adm-btn ghost small" style={{ marginTop: 10 }} onClick={() => navigator.clipboard?.writeText(subs.map(x => x.email).join(', '))}>Copy all emails</button>
+          </>
+        )}
+      </div>
     </>
   )
 }

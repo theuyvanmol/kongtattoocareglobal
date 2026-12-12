@@ -166,3 +166,27 @@ html.zs-motion .zs .tile .photo,html.zs-motion .zs .amb-photo,html.zs-motion .zs
 .zs .navlinks .dd.on .dd-menu{display:block}
 .zs .acct .dd-menu{position:fixed;left:12px;right:12px;top:72px;min-width:0}
 }
+
+/* Footer v2 */
+.zs .footer2{border-top:1px solid var(--edge);background:var(--ink);padding:0 6% 28px;max-width:1600px;margin:auto}
+.zs .nl{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;padding:48px 0;border-bottom:1px solid var(--edge)}
+.zs .nl h2{font-size:clamp(24px,3vw,38px);letter-spacing:-.04em;line-height:1.05;margin:10px 0 8px;max-width:520px}
+.zs .nl-sub{color:var(--muted);margin:0}
+.zs .nl-form{display:flex;gap:10px;flex-wrap:wrap;flex:1;min-width:280px;max-width:520px;position:relative}
+.zs .nl-form input[type=email]{flex:1;min-width:200px;min-height:48px;background:#111;border:1px solid #444;border-radius:4px;color:var(--paper);padding:0 16px;font:inherit}
+.zs .nl-form input[type=email]:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.zs .nl-form .button{min-height:48px;padding:0 24px}
+.zs .nl-err{color:#ff8a8a;margin:0;width:100%;font-size:13px}
+.zs .nl-done{color:var(--accent);font-weight:bold;margin:0}
+.zs .f-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px;padding:44px 0}
+.zs .f-brand p{color:var(--muted);line-height:1.6;max-width:320px;margin:16px 0}
+.zs .f-social{display:flex;gap:10px}
+.zs .f-social a{display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid #444;border-radius:50%}
+.zs .f-social a:hover{border-color:var(--accent);color:var(--accent)}
+.zs .f-grid nav{display:flex;flex-direction:column;gap:2px}
+.zs .f-grid h3{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.zs .f-grid nav a{color:#d4cec3;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+.zs .f-grid nav a:hover{color:var(--accent)}
+.zs .f-base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:22px;color:var(--muted);font-size:13px}
+.zs .f-base a:hover{color:var(--accent)}
+@media(max-width:850px){.zs .f-grid{grid-template-columns:1fr 1fr}.zs .f-brand{grid-column:1/-1}.zs .nl{padding:36px 0}}

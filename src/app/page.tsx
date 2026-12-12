@@ -45,7 +45,7 @@ export default async function HomePage() {
         name: 'KONG Tattoo Care UK',
         url: SITE_URL,
         logo: `${SITE_URL}/media/logo.webp`,
-        sameAs: ['https://instagram.com/kongtattoocare', 'https://tiktok.com/@kongtattoocare'],
+        sameAs: ['https://www.instagram.com/kongtattoocare_uk/', 'https://www.tiktok.com/@kongtattoocareuk'],
       },
     ],
   }
