@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 
 // STRIPE_SECRET_KEY is NEVER in code — only in Vercel env vars
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'build-placeholder-no-key', {
   apiVersion: '2025-02-24.acacia',
 })
 
