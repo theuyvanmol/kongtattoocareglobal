@@ -40,9 +40,6 @@ export default function BlogsPage() {
   const [confirmDelete, setConfirmDelete] = useState<Article | null>(null)
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && sessionStorage.getItem('kong_admin_auth') !== '1') {
-      router.push('/admin/login'); return
-    }
     fetchData()
   }, [router])
 

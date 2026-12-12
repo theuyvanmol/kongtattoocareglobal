@@ -35,10 +35,6 @@ export default function ProductsPage() {
   const [activeTab, setActiveTab] = useState<'details' | 'seo'>('details')
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && sessionStorage.getItem('kong_admin_auth') !== '1') {
-      router.push('/admin/login')
-      return
-    }
     fetchProducts()
   }, [router])
 

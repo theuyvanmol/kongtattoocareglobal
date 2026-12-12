@@ -8,18 +8,19 @@ export default function AdminLogin() {
   const [err, setErr] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    setTimeout(() => {
-      if (pw === 'kong2024admin') {
-        sessionStorage.setItem('kong_admin_auth', '1')
+    setErr(false)
+    try {
+      const r = await fetch('/api/admin-auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) })
+      if (r.ok) {
         router.replace('/admin')
-      } else {
-        setErr(true)
-        setLoading(false)
+        return
       }
-    }, 400)
+    } catch {}
+    setErr(true)
+    setLoading(false)
   }
 
   return (
