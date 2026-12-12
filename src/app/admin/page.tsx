@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState, useRef } from 'react'
 import LiveNow from '@/components/LiveNow'
+import GaPanel from '@/components/GaPanel'
 
 interface StripeCharge {
   id: string
@@ -267,6 +268,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* Live view + globe */}
+            <GaPanel />
             <div className="g-live">
               <div className="live-panel">
                 <div className="live-head">
