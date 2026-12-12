@@ -150,7 +150,7 @@ export default async function ProductPage({ params }: { params: { handle: string
               <p className="spec-good"><strong>Good for:</strong> {content.goodFor}</p>
               <details className="product-notes">
                 <summary>Delivery and product details</summary>
-                <p>Free UK delivery on orders over £35. Artist-developed and dermatologist-tested.</p>
+                <p>Free UK delivery on orders over £50. Artist-developed and dermatologist-tested.</p>
                 {desc && <p style={{ whiteSpace: 'pre-line' }}>{desc}</p>}
               </details>
             </div>
@@ -174,7 +174,7 @@ export default async function ProductPage({ params }: { params: { handle: string
                   <li key={t}>{t}</li>
                 ))}
               </ol>
-              <p className="lead">Free UK delivery on orders over £35. Questions? <Link className="under" href="/blog">Read our aftercare guides</Link>.</p>
+              <p className="lead">Free UK delivery on orders over £50. Questions? <Link className="under" href="/blog">Read our aftercare guides</Link>.</p>
             </div>
           </div>
         </section>

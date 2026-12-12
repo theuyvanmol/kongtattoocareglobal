@@ -81,7 +81,7 @@ export default async function ShopPage() {
             <div>
               <span className="eyebrow">KONG Tattoo Care</span>
               <h1>Shop KONG Tattoo Care</h1>
-              <p className="lead">Tattoo balm, foam cleanser, suncream, numbing cream, studio glide and aftercare. Free UK delivery over £35, and 20% off the full bundle.</p>
+              <p className="lead">Tattoo balm, foam cleanser, suncream, numbing cream, studio glide and aftercare. Free UK delivery over £50, and 20% off the full bundle.</p>
             </div>
           </div>
           <ZsShop items={items} />

@@ -118,3 +118,20 @@ html.zs-motion .zs .tile .photo,html.zs-motion .zs .amb-photo,html.zs-motion .zs
 .zs .post-note{font-size:14px;color:var(--muted)}
 .zs .more-title{font-size:28px;margin:48px 0 0}
 @media(max-width:850px){.zs .blog-grid{grid-template-columns:1fr}}
+
+.zs .ship-meter{margin-top:22px;padding:16px 18px;border:1px solid #ffffff2b;background:#181818}
+.zs .ship-meter p{margin:0 0 10px}
+.zs .ship-meter strong{color:#baff39}
+.zs .ship-track{height:12px;background:#ffffff1a;border-radius:99px;overflow:hidden}
+.zs .ship-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#59baff,#baff39,#ffd33d);background-size:200% 100%;transition:width .9s cubic-bezier(.22,1,.36,1);animation:shipShine 2.4s linear infinite}
+.zs .ship-meter.done .ship-track span{animation:shipShine 1.2s linear infinite,shipPop .6s ease}
+.zs .ship-meter small{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted)}
+@keyframes shipShine{to{background-position:-200% 0}}
+@keyframes shipPop{50%{transform:scaleY(1.5)}}
+.zs .upsell{margin-top:40px}
+.zs .upsell h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.05em;margin:0 0 16px}
+.zs .upsell ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.zs .upsell-card{display:flex;gap:14px;padding:14px;border:1px solid #ffffff1f;background:#181818}
+.zs .upsell-card .button{margin-top:8px;min-height:44px;font-size:14px}
+@media(max-width:850px){.zs .upsell ul{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.zs .ship-track span{animation:none;transition:none}}

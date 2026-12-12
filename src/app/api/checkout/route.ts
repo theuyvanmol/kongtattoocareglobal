@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
       success_url: `${BASE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${BASE_URL}/checkout`,
       shipping_address_collection: { allowed_countries: ['GB', 'US', 'CA', 'AU', 'IE', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'NO', 'DK'] },
-      shipping_options: (isBundle ? subtotal * 0.8 : subtotal) >= 35
+      shipping_options: (isBundle ? subtotal * 0.8 : subtotal) >= 50
         ? [{ shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 0, currency: 'gbp' }, display_name: 'Free UK Delivery', delivery_estimate: { minimum: { unit: 'business_day', value: 2 }, maximum: { unit: 'business_day', value: 5 } } } }]
         : [
             { shipping_rate_data: { type: 'fixed_amount', fixed_amount: { amount: 499, currency: 'gbp' }, display_name: 'Standard UK Delivery', delivery_estimate: { minimum: { unit: 'business_day', value: 2 }, maximum: { unit: 'business_day', value: 5 } } } },

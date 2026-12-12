@@ -13,7 +13,7 @@ const PACK = 'Always follow the directions printed on your pack, and patch test 
 const C: Record<string, ProductContent> = {
   'glow-foam-cleanser-185ml': {
     seoTitle: 'Foam Cleanser 185ml: Gentle Tattoo Cleanser UK',
-    seoDescription: 'KONG Glow Foam Cleanser 185ml, a foaming tattoo cleanser for new and healed ink. Free UK delivery over £35.',
+    seoDescription: 'KONG Glow Foam Cleanser 185ml, a foaming tattoo cleanser for new and healed ink. Free UK delivery over £50.',
     about: [
       'KONG Glow Foam Cleanser is a foaming cleanser made for tattooed skin. It comes in a 185 ml pump bottle that makes it easy to cleanse without rubbing.',
       'Washing is the first step of tattoo aftercare, so a cleanser that is easy to use with clean hands and no scrubbing is a handy part of your routine from the first wash onwards.',
@@ -23,7 +23,7 @@ const C: Record<string, ProductContent> = {
   },
   'numb-rapid-cream-15g': {
     seoTitle: 'Rapid Numbing Cream 15g for Tattoos UK',
-    seoDescription: 'KONG Numb8 Rapid Cream 15g, a topical numbing cream for tattoo sessions. Ask your artist first. Free UK delivery over £35.',
+    seoDescription: 'KONG Numb8 Rapid Cream 15g, a topical numbing cream for tattoo sessions. Ask your artist first. Free UK delivery over £50.',
     about: [
       'KONG Numb8 Rapid Cream is a topical numbing cream in a 15 g tube, made for use before a tattoo session.',
       'It is designed to reduce sensation in the surface of the skin. Effects vary from person to person, and you should check with your tattoo artist before using any numbing product.',
@@ -33,7 +33,7 @@ const C: Record<string, ProductContent> = {
   },
   'defend-hydrating-suncream-50g': {
     seoTitle: 'Hydrating Suncream SPF30 for Tattoos UK',
-    seoDescription: 'KONG Defend Hydrating Suncream SPF30, a 50g suncream to help protect healed tattoos from the sun. Free UK delivery over £35.',
+    seoDescription: 'KONG Defend Hydrating Suncream SPF30, a 50g suncream to help protect healed tattoos from the sun. Free UK delivery over £50.',
     about: [
       'KONG Defend Hydrating Suncream is an SPF30 suncream in a 50 g tube, made to help protect healed tattoos from the sun.',
       'UV light is one of the main reasons tattoos fade. Using suncream on healed ink is a simple way to help keep colour looking sharp.',
@@ -43,7 +43,7 @@ const C: Record<string, ProductContent> = {
   },
   'renew-relief-cream-30g': {
     seoTitle: 'Relief Cream 30g for Tattoo Aftercare UK',
-    seoDescription: 'KONG Renew Relief Cream 30g, an aftercare cream for tattooed skin. Free UK delivery over £35.',
+    seoDescription: 'KONG Renew Relief Cream 30g, an aftercare cream for tattooed skin. Free UK delivery over £50.',
     about: [
       'KONG Renew Relief Cream is a 30 g cream from the Renew range, made for the aftercare stage of a new tattoo.',
       'It sits alongside the Tattoo Butter and Repair Serum in the Renew collection, so you can build a routine that suits how your skin feels.',
@@ -53,7 +53,7 @@ const C: Record<string, ProductContent> = {
   },
   'glow-tattoo-balm-50g': {
     seoTitle: 'Tattoo Balm 50g: Daily Tattoo Care UK',
-    seoDescription: 'KONG Glow Tattoo Balm 50g, a daily balm for tattooed skin. Free UK delivery over £35.',
+    seoDescription: 'KONG Glow Tattoo Balm 50g, a daily balm for tattooed skin. Free UK delivery over £50.',
     about: [
       'KONG Glow Tattoo Balm comes in a 50 g tin and is made for everyday care of tattooed skin.',
       'Used regularly, a balm helps keep skin feeling comfortable and ink looking its best.',
@@ -63,7 +63,7 @@ const C: Record<string, ProductContent> = {
   },
   'renew-repair-serum-60ml': {
     seoTitle: 'Repair Serum 60ml for Tattoo Aftercare UK',
-    seoDescription: 'KONG Renew Repair Serum 60ml, a lightweight serum from the Renew range for tattooed skin. Free UK delivery over £35.',
+    seoDescription: 'KONG Renew Repair Serum 60ml, a lightweight serum from the Renew range for tattooed skin. Free UK delivery over £50.',
     about: [
       'KONG Renew Repair Serum is a 60 ml pump-bottle serum from the Renew range, made for tattooed skin.',
       'It is a lightweight option to use alongside your cleanser and a heavier balm or butter.',
@@ -73,7 +73,7 @@ const C: Record<string, ProductContent> = {
   },
   'expert-tattoo-care-stick-50ml': {
     seoTitle: 'Tattoo Care Stick 50ml: Roll-On Tattoo Care UK',
-    seoDescription: 'KONG Tattoo Care Stick, a 50ml roll-on for easy, mess-free tattoo care. Free UK delivery over £35.',
+    seoDescription: 'KONG Tattoo Care Stick, a 50ml roll-on for easy, mess-free tattoo care. Free UK delivery over £50.',
     about: [
       'KONG Tattoo Care Stick is a 50 ml roll-on that makes it easy to apply care without using your fingers.',
       'It is handy for studio use and for on-the-go top-ups, because you can apply it directly to the skin.',
@@ -83,7 +83,7 @@ const C: Record<string, ProductContent> = {
   },
   'glow-tattoo-balm-10g': {
     seoTitle: 'Tattoo Balm 10g: Travel Size Tattoo Care UK',
-    seoDescription: 'KONG Glow Tattoo Balm 10g, a pocket-sized balm for tattooed skin. Free UK delivery over £35.',
+    seoDescription: 'KONG Glow Tattoo Balm 10g, a pocket-sized balm for tattooed skin. Free UK delivery over £50.',
     about: [
       'KONG Glow Tattoo Balm in a small 10 g tin. It is easy to carry, so you can look after your tattoo wherever you are.',
       'It is also a good size to try the balm, or to give to a client after a session.',
@@ -93,7 +93,7 @@ const C: Record<string, ProductContent> = {
   },
   'defend-piercing-aftercare-60ml': {
     seoTitle: 'Piercing Aftercare Spray 60ml UK',
-    seoDescription: 'KONG Defend Piercing Aftercare Spray 60ml, an easy spray for looking after new piercings. Free UK delivery over £35.',
+    seoDescription: 'KONG Defend Piercing Aftercare Spray 60ml, an easy spray for looking after new piercings. Free UK delivery over £50.',
     about: [
       'KONG Defend Piercing Aftercare Spray is a 60 ml spray for looking after new piercings.',
       'A spray lets you apply care without touching the area, which suits the aftercare advice most piercers give.',
@@ -103,7 +103,7 @@ const C: Record<string, ProductContent> = {
   },
   'expert-tattoo-glide-150g': {
     seoTitle: 'Expert Tattoo Glide 150g for Tattoo Artists UK',
-    seoDescription: 'KONG Expert Tattoo Glide 150g, a glide for the studio workstation. Free UK delivery over £35.',
+    seoDescription: 'KONG Expert Tattoo Glide 150g, a glide for the studio workstation. Free UK delivery over £50.',
     about: [
       'KONG Expert Tattoo Glide is a 150 g jar from the Expert range, made for the tattoo studio workstation.',
       'It is the product artists reach for during a session, in a jar size that suits a busy studio.',
@@ -113,7 +113,7 @@ const C: Record<string, ProductContent> = {
   },
   'renew-tattoo-sealant-110ml': {
     seoTitle: 'Tattoo Sealant Spray 110ml UK',
-    seoDescription: 'KONG Renew Tattoo Sealant Spray 110ml, a spray from the Renew range for tattoo care. Free UK delivery over £35.',
+    seoDescription: 'KONG Renew Tattoo Sealant Spray 110ml, a spray from the Renew range for tattoo care. Free UK delivery over £50.',
     about: [
       'KONG Renew Tattoo Sealant Spray comes in a 110 ml bottle and is part of the Renew range.',
       'A spray is quick to apply and means you do not need to touch the tattoo with your hands.',
@@ -123,7 +123,7 @@ const C: Record<string, ProductContent> = {
   },
   'renew-tattoo-butter-150g': {
     seoTitle: 'Tattoo Butter 150g: Tattoo Aftercare UK',
-    seoDescription: 'KONG Renew Tattoo Butter 150g, a rich tattoo aftercare butter for new and healed ink. Free UK delivery over £35.',
+    seoDescription: 'KONG Renew Tattoo Butter 150g, a rich tattoo aftercare butter for new and healed ink. Free UK delivery over £50.',
     about: [
       'KONG Renew Tattoo Butter is a rich aftercare butter in a 150 g tin. It is the centrepiece of the Renew range for healing tattoos.',
       'A little goes a long way, which makes the large tin good value for the whole healing period and for long-term care of healed ink.',
@@ -144,7 +144,7 @@ const GENERIC: ProductContent = {
 const RAPID_30: ProductContent = {
   ...C['numb-rapid-cream-15g'],
   seoTitle: 'Rapid Numbing Cream 30g for Tattoos UK',
-  seoDescription: 'KONG Numb8 Rapid Cream 30g, a larger tube of topical numbing cream for tattoo sessions. Free UK delivery over £35.',
+  seoDescription: 'KONG Numb8 Rapid Cream 30g, a larger tube of topical numbing cream for tattoo sessions. Free UK delivery over £50.',
   about: [
     'KONG Numb8 Rapid Cream in the larger 30 g tube, made for use before a tattoo session.',
     'The bigger tube suits larger pieces or more than one session. Check with your tattoo artist before using any numbing product.',
@@ -153,7 +153,7 @@ const RAPID_30: ProductContent = {
 
 const NUMB_SPRAY: ProductContent = {
   seoTitle: 'Numb Instant Spray for Tattoos UK',
-  seoDescription: 'KONG Numb Instant Spray, a topical numbing spray for tattoo sessions. Ask your artist first. Free UK delivery over £35.',
+  seoDescription: 'KONG Numb Instant Spray, a topical numbing spray for tattoo sessions. Ask your artist first. Free UK delivery over £50.',
   about: [
     'KONG Numb Instant Spray is a topical numbing spray made for use around a tattoo session.',
     'A spray is quick to apply. As with any numbing product, ask your tattoo artist first and follow the directions on the pack.',
@@ -168,5 +168,5 @@ export function contentForTitle(title: string): ProductContent {
   const t = title.toLowerCase()
   if (t.includes('rapid')) return RAPID_30
   if (t.includes('instant spray') || t.includes('numb')) return NUMB_SPRAY
-  return { ...GENERIC, seoTitle: `${title} | Tattoo Care UK`, seoDescription: `KONG ${title} for tattooed skin. Free UK delivery over £35.` }
+  return { ...GENERIC, seoTitle: `${title} | Tattoo Care UK`, seoDescription: `KONG ${title} for tattooed skin. Free UK delivery over £50.` }
 }
