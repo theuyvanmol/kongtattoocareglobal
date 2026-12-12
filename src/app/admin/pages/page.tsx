@@ -33,9 +33,6 @@ export default function PagesAdmin() {
   const [confirmDelete, setConfirmDelete] = useState<Page | null>(null)
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && sessionStorage.getItem('kong_admin_auth') !== '1') {
-      router.push('/admin/login'); return
-    }
     fetchData()
   }, [router])
 

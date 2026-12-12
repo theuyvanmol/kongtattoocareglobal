@@ -27,16 +27,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter()
   const [authed, setAuthed] = useState<boolean | null>(null)
 
-  useEffect(() => {
-    const ok = sessionStorage.getItem('kong_admin_auth')
-    if (ok === '1') setAuthed(true)
-    else router.replace('/admin-login')
-  }, [router])
+  // Access is enforced on the server by middleware; this only marks the shell as ready.
+  useEffect(() => { setAuthed(true) }, [])
 
   if (authed === null) return null
 
-  function handleSignOut() {
-    sessionStorage.removeItem('kong_admin_auth')
+  async function handleSignOut() {
+    try { await fetch('/api/admin-auth', { method: 'DELETE' }) } catch {}
     router.replace('/admin-login')
   }
 
