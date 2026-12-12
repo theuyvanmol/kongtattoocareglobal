@@ -14,6 +14,7 @@ interface Customer {
 export default function AdminCustomers() {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [loading, setLoading] = useState(true)
+  const [subs, setSubs] = useState<{ email: string; date: string }[]>([])
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
 
