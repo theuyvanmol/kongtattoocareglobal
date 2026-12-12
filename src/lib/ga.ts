@@ -38,8 +38,7 @@ async function accessToken(): Promise<string> {
 }
 
 async function call(method: 'runReport' | 'runRealtimeReport', body: object) {
-  const id = process.env.GA_PROPERTY_ID
-  if (!id) throw new Error('GA_PROPERTY_ID is not set')
+  const id = process.env.GA_PROPERTY_ID || '560748934' // property id is not a secret
   const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${id}:${method}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json' },
