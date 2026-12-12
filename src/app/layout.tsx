@@ -54,8 +54,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="geo.region" content="GB" />
         <meta name="geo.placename" content="United Kingdom" />
         {/* Favicons */}
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
       </head>
       <body className={`${barlow.variable} ${barlowCondensed.variable}`}>
