@@ -77,7 +77,7 @@ export default function CheckoutPage() {
             <div className="text-center py-24" style={{ color: 'var(--fg-40)' }}>
               <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="mx-auto mb-4"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
               <p className="text-lg mb-6">Your cart is empty</p>
-              <a href="/shop-all" className="btn btn-red">Start Shopping</a>
+              <a href="/shop" className="btn btn-red">Start Shopping</a>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">

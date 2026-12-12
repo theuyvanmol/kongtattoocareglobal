@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Barlow, Barlow_Condensed } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
+import '@/styles/zs.css'
 import { defaultMetadata } from '@/lib/metadata'
 import Tracker from '@/components/Tracker'
 

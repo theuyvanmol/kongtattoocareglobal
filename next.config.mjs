@@ -28,9 +28,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      { source: '/shop', destination: '/shop-all', permanent: true },
-      { source: '/shop-all.html', destination: '/shop-all', permanent: true },
-      { source: '/product.html', destination: '/shop-all', permanent: false },
+      { source: '/shop-all.html', destination: '/shop', permanent: true },
+      { source: '/product.html', destination: '/shop', permanent: false },
       { source: '/about.html', destination: '/about', permanent: true },
       { source: '/blog.html', destination: '/blog', permanent: true },
       { source: '/login.html', destination: '/login', permanent: true },

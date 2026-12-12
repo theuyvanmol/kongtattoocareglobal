@@ -39,7 +39,7 @@ function SuccessContent() {
           Your tattoo care essentials are on their way. 🚀
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Link href="/shop-all" className="btn btn-red px-8 py-4">Continue Shopping</Link>
+          <Link href="/shop" className="btn btn-red px-8 py-4">Continue Shopping</Link>
           <Link href="/" className="btn btn-out px-8 py-4">Go Home</Link>
         </div>
         {/* What to expect */}
