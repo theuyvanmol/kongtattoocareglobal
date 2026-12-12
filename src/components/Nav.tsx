@@ -8,6 +8,8 @@ const LINKS = [
   { href: '/care-by-stage', label: 'Care by Stage' },
   { href: '/caught-on-camera', label: 'Caught on Camera' },
   { href: '/archive', label: 'KONG Archive' },
+  { href: '/artists', label: 'KONG Artists' },
+  { href: '/blog', label: 'Journal' },
 ]
 
 // `active` is kept so existing pages that pass it keep compiling.
