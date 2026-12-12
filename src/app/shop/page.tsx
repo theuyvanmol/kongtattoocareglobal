@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
+import ZsBundlePromo from '@/components/ZsBundlePromo'
 import ZsShop from '@/components/ZsShop'
 import type { ShopItem } from '@/components/ZsShop'
 import { getProducts, formatMoney } from '@/lib/shopify'
@@ -85,6 +86,7 @@ export default async function ShopPage() {
           </div>
           <ZsShop items={items} />
         </section>
+        <ZsBundlePromo />
       </main>
       <Footer />
     </>

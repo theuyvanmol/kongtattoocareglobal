@@ -3,6 +3,7 @@ import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import ZsVideoSlider from '@/components/ZsVideoSlider'
 import ZsAmbassador from '@/components/ZsAmbassador'
+import ZsBundlePromo from '@/components/ZsBundlePromo'
 import { getProducts } from '@/lib/shopify'
 import { fixLinks, SITE_URL } from '@/lib/zs'
 import { HOME_A, HOME_B, PAGE_META } from '@/lib/zs-html'
@@ -54,7 +55,9 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <Nav />
       <main id="main" className="zs">
-        <div dangerouslySetInnerHTML={{ __html: fixLinks(HOME_A, products) }} />
+        <div dangerouslySetInnerHTML={{ __html: fixLinks(HOME_A.slice(0, HOME_A.indexOf('<section class="section product-feature" id="best-sellers"')), products) }} />
+        <ZsBundlePromo />
+        <div dangerouslySetInnerHTML={{ __html: fixLinks(HOME_A.slice(HOME_A.indexOf('<section class="section product-feature" id="best-sellers"')), products) }} />
         <ZsVideoSlider />
         <ZsAmbassador />
         <div dangerouslySetInnerHTML={{ __html: fixLinks(HOME_B, products) }} />
