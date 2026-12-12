@@ -18,6 +18,7 @@ export default function Footer() {
           <Link href="/bundle">Bundle</Link>
           <Link href="/about">About</Link>
           <Link href="/artists">KONG Artists</Link>
+          <Link href="/admin-login" rel="nofollow">Team login</Link>
           <Link href="/blog">Journal</Link>
           <Link href="/kong-kingdom">Kingdom</Link>
           <Link href="/account">Account</Link>
