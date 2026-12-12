@@ -116,7 +116,7 @@ export default function AboutPage() {
               <p style={{ color: 'var(--fg-70)' }}>Explore our full range and find the collection that fits your healing journey.</p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
-              <Link href="/shop-all" className="btn btn-red text-base px-8 py-4">Shop Now</Link>
+              <Link href="/shop" className="btn btn-red text-base px-8 py-4">Shop Now</Link>
               <Link href="/kong-kingdom" className="btn btn-out text-base px-8 py-4">Join the Kingdom</Link>
             </div>
           </div>

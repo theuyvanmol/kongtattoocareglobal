@@ -108,7 +108,7 @@ export default function AccountPage() {
 
             {/* Quick links */}
             {[
-              { icon: '🛒', title: 'Start Shopping', desc: 'Browse our full range of aftercare products.', href: '/shop-all' },
+              { icon: '🛒', title: 'Start Shopping', desc: 'Browse our full range of aftercare products.', href: '/shop' },
               { icon: '🌍', title: 'Join the Kingdom', desc: 'Get exclusive drops, 10% off, and community access.', href: '/kong-kingdom' },
               ...(profile.role !== 'member' ? [{ icon: '⚙️', title: 'Artist Hub', desc: 'Access your hub, assets, and affiliate dashboard.', href: '/hub' }] : []),
             ].map(item => (

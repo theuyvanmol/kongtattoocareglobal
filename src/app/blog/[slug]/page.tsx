@@ -190,7 +190,7 @@ export default async function BlogPostPage({
           <div className="mt-14 p-6 rounded-2xl" style={{ background: 'var(--bg2)', border: '1px solid var(--rule)' }}>
             <h2 className="font-bold text-xl mb-3" style={{ fontFamily: 'var(--font-barlow-condensed)' }}>Ready to level up your aftercare?</h2>
             <p className="text-sm mb-5" style={{ color: 'var(--fg-70)' }}>Explore KONG&apos;s five collections — engineered for every stage of your tattoo journey.</p>
-            <Link href="/shop-all" className="btn btn-red">Shop All Products</Link>
+            <Link href="/shop" className="btn btn-red">Shop All Products</Link>
           </div>
         </article>
       </div>

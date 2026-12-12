@@ -1,11 +1,16 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
-import Image from 'next/image'
+import Link from 'next/link'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
-import { getProduct, getProductHandles, getProducts } from '@/lib/shopify'
+import ZsGallery from '@/components/ZsGallery'
+import type { GalleryImage } from '@/components/ZsGallery'
+import ZsAddToCart from '@/components/ZsAddToCart'
+import { getProduct, getProductHandles, getProducts, formatMoney } from '@/lib/shopify'
 import { productMetadata } from '@/lib/metadata'
-import AddToCartButton from './AddToCartButton'
+import { ZS_CATALOGUE, ZS_TONES, SITE_URL, shopifyForZsSlug, zsCollection, zsForTitle } from '@/lib/zs'
+import type { ShopifyProduct } from '@/lib/types'
+import type { CSSProperties } from 'react'
 
 export const revalidate = 60
 
@@ -18,160 +23,158 @@ export async function generateStaticParams() {
   }
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { handle: string }
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: { handle: string } }): Promise<Metadata> {
   try {
-    const { handle } = params
-    const p = await getProduct(handle)
+    const p = await getProduct(params.handle)
     if (!p) return {}
-    const img = p.images.edges[0]?.node.url
-    return productMetadata(p.title, p.description || '', img)
+    const z = zsForTitle(p.title)
+    const img = z ? `${SITE_URL}${z.images[0]}` : p.images.edges[0]?.node.url
+    const base = productMetadata(p.title, p.description || z?.description || '', img)
+    return { ...base, alternates: { canonical: `${SITE_URL}/products/${p.handle}` } }
   } catch {
     return {}
   }
 }
 
-export default async function ProductPage({
-  params,
-}: {
-  params: { handle: string }
-}) {
+export default async function ProductPage({ params }: { params: { handle: string } }) {
   const { handle } = params
-  let product: import('@/lib/types').ShopifyProduct | null = null
+  let product: ShopifyProduct | null = null
   try {
     product = await getProduct(handle)
-  } catch {}
-  if (!product) notFound()
-  const p = product!
+  } catch {
+    product = null
+  }
 
-  const images = p.images.edges.map((e) => e.node)
+  if (!product) {
+    // Old redesign-style slugs (e.g. renew-tattoo-butter-150g) forward to the real product
+    let target: string | null = null
+    if (ZS_CATALOGUE.some((z) => z.slug === handle)) {
+      try {
+        const all = await getProducts(50)
+        const match = shopifyForZsSlug(handle, all)
+        if (match) target = `/products/${match.handle}`
+      } catch {
+        target = null
+      }
+    }
+    if (target) permanentRedirect(target)
+    notFound()
+  }
+  const p = product as ShopifyProduct
+
+  const z = zsForTitle(p.title)
+  const cat = zsCollection(p.title)
+  const tone = ZS_TONES[cat] || '#b6b1a9'
   const variants = p.variants.edges.map((e) => e.node)
   const price = p.priceRange.minVariantPrice
-  const comparePrice = p.compareAtPriceRange?.minVariantPrice
-  const hasDiscount =
-    comparePrice && parseFloat(comparePrice.amount) > parseFloat(price.amount)
-  const pct = hasDiscount
-    ? Math.round((1 - parseFloat(price.amount) / parseFloat(comparePrice!.amount)) * 100)
-    : 0
+  const compare = p.compareAtPriceRange?.minVariantPrice
+  const hasDiscount = !!compare && parseFloat(compare.amount) > parseFloat(price.amount)
 
+  const gallery: GalleryImage[] = z
+    ? z.images.map((src, i) => ({ src, alt: z.alt[i] || `KONG ${p.title}`, label: z.galleryLabels[i] || `View ${i + 1}` }))
+    : p.images.edges.map((e, i) => ({ src: e.node.url, alt: e.node.altText || `KONG ${p.title}`, label: `View ${i + 1}` }))
+
+  const desc = (p.description || z?.description || '').trim()
+  const lead = desc.length > 220 ? `${desc.slice(0, 217).trimEnd()}...` : desc
+
+  let related: ShopifyProduct[] = []
+  try {
+    const all = await getProducts(50)
+    related = all.filter((o) => o.handle !== p.handle && zsCollection(o.title) === cat).slice(0, 3)
+    if (related.length < 3) {
+      related = [...related, ...all.filter((o) => o.handle !== p.handle && !related.includes(o))].slice(0, 3)
+    }
+  } catch {
+    related = []
+  }
+
+  const imageUrls = gallery.map((g) => (g.src.startsWith('http') ? g.src : `${SITE_URL}${g.src}`))
   const schema = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: p.title,
-    description: p.description,
-    image: images.map((i: { url: string }) => i.url),
-    brand: { '@type': 'Brand', name: p.vendor || 'KONG Tattoo Care' },
-    offers: {
-      '@type': 'AggregateOffer',
-      lowPrice: price.amount,
-      priceCurrency: price.currencyCode,
-      availability: 'https://schema.org/InStock',
-      url: `https://www.kongtattoocareglobal.com/products/${handle}`,
-    },
+    '@graph': [
+      {
+        '@type': 'Product',
+        name: p.title,
+        description: desc,
+        image: imageUrls,
+        brand: { '@type': 'Brand', name: p.vendor || 'KONG Tattoo Care' },
+        offers: {
+          '@type': 'AggregateOffer',
+          lowPrice: price.amount,
+          priceCurrency: price.currencyCode,
+          availability: variants.some((v) => v.availableForSale) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          url: `${SITE_URL}/products/${p.handle}`,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE_URL}/shop` },
+          { '@type': 'ListItem', position: 3, name: p.title, item: `${SITE_URL}/products/${p.handle}` },
+        ],
+      },
+    ],
   }
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
-      <Nav />
-      <div style={{ paddingTop: 100 }}>
-        <div className="wrap-wide cap" style={{ paddingTop: 40, paddingBottom: 96 }}>
-          {/* Breadcrumb */}
-          <nav className="text-xs mb-8" style={{ color: 'var(--fg-40)' }} aria-label="Breadcrumb">
-            <a href="/" className="hover:text-[var(--fg-70)]">Home</a>
-            <span className="mx-2">/</span>
-            <a href="/shop-all" className="hover:text-[var(--fg-70)]">Shop</a>
-            <span className="mx-2">/</span>
-            <span style={{ color: 'var(--fg-70)' }}>{p.title}</span>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <Nav active="/shop" />
+      <main id="main" className="zs standalone">
+        <section className="section product-page">
+          <nav className="crumb" aria-label="Breadcrumb">
+            <Link href="/">Home</Link> / <Link href="/shop">Shop</Link> / {p.title}
           </nav>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-            {/* Images */}
-            <div className="flex flex-col gap-3">
-              <div className="relative aspect-square rounded-2xl overflow-hidden" style={{ background: 'var(--bg3)' }}>
-                {images[0] && (
-                  <Image
-                    src={images[0].url}
-                    alt={images[0].altText || p.title}
-                    fill
-                    className="object-cover"
-                    priority
-                    sizes="(min-width: 1024px) 50vw, 100vw"
-                  />
-                )}
-              </div>
-              {images.length > 1 && (
-                <div className="grid grid-cols-4 gap-2">
-                  {images.slice(1, 5).map((img, i) => (
-                    <div key={i} className="relative aspect-square rounded-lg overflow-hidden" style={{ background: 'var(--bg3)' }}>
-                      <Image
-                        src={img.url}
-                        alt={img.altText || p.title}
-                        fill
-                        className="object-cover"
-                        sizes="25vw"
-                      />
-                    </div>
-                  ))}
+          <div className="detail">
+            <ZsGallery images={gallery} />
+            <div className="product-copy">
+              <span className="eyebrow" style={{ color: tone }}>{cat} collection</span>
+              <h1>{p.title}</h1>
+              <p className="price">
+                {formatMoney(price.amount, price.currencyCode)}
+                {hasDiscount && compare && <s>{formatMoney(compare.amount, compare.currencyCode)}</s>}
+              </p>
+              {lead && <p className="lead">{lead}</p>}
+              {z && (
+                <div className="spec">
+                  <span>Pack size</span>
+                  <strong>{z.size}</strong>
                 </div>
               )}
-            </div>
-
-            {/* Info */}
-            <div className="flex flex-col gap-6 lg:sticky lg:top-28">
-              <div>
-                <p className="lbl mb-2">{p.vendor || 'KONG Tattoo Care'}</p>
-                <h1 className="hed text-[clamp(32px,5vw,52px)] mb-4">{p.title}</h1>
-
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="hed text-4xl" style={{ color: 'var(--lime)' }}>
-                    £{parseFloat(price.amount).toFixed(2)}
-                  </span>
-                  {hasDiscount && (
-                    <>
-                      <span className="text-xl line-through" style={{ color: 'var(--fg-40)' }}>
-                        £{parseFloat(comparePrice!.amount).toFixed(2)}
-                      </span>
-                      <span className="text-xs font-black px-2 py-1 rounded-md" style={{ background: 'var(--red)', color: '#fff', fontFamily: 'var(--font-barlow-condensed)' }}>
-                        SAVE {pct}%
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              <AddToCartButton product={p} variants={variants} />
-
-              {/* Description */}
-              {p.description && (
-                <div>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-70)', whiteSpace: 'pre-line' }}>
-                    {p.description}
-                  </p>
-                </div>
-              )}
-
-              {/* Benefits */}
-              <div className="flex flex-col gap-2 p-5 rounded-xl" style={{ background: 'var(--bg2)', border: '1px solid var(--rule)' }}>
-                {[
-                  '✅ Artist-developed formula',
-                  '✅ Dermatologist-tested and approved',
-                  '✅ Free UK delivery over £35',
-                  '✅ 30-day satisfaction guarantee',
-                ].map(b => (
-                  <span key={b} className="text-sm" style={{ color: 'var(--fg-70)' }}>{b}</span>
-                ))}
-              </div>
+              <ZsAddToCart product={p} variants={variants} />
+              <details className="product-notes">
+                <summary>Delivery and product details</summary>
+                <p>Free UK delivery on orders over £35. Artist-developed and dermatologist-tested.</p>
+                {desc && <p style={{ whiteSpace: 'pre-line' }}>{desc}</p>}
+              </details>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
+        {related.length > 0 && (
+          <section className="section product-related">
+            <h2>Explore more.</h2>
+            <div className="grid">
+              {related.map((o) => {
+                const oz = zsForTitle(o.title)
+                const oc = zsCollection(o.title)
+                const oi = o.images.edges[0]?.node
+                return (
+                  <Link key={o.handle} className="tile" href={`/products/${o.handle}`} style={{ '--tone': ZS_TONES[oc] || '#b6b1a9' } as CSSProperties}>
+                    <div className="photo">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={oz ? oz.images[0] : oi?.url || '/media/mascot.webp'} width={1024} height={1024} alt={oz ? oz.alt[0] : `KONG ${o.title}`} loading="lazy" />
+                    </div>
+                    <p className="eyebrow">{oc}</p>
+                    <h3>{o.title}</h3>
+                    <small>{formatMoney(o.priceRange.minVariantPrice.amount)}</small>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        )}
+      </main>
       <Footer />
     </>
   )

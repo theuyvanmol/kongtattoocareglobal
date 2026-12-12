@@ -70,7 +70,7 @@ export default function HubPage() {
               { icon: '🎨', title: 'Assets & Downloads', desc: 'Brand assets, marketing materials, and product imagery.', href: '#' },
               { icon: '💰', title: 'Affiliate Dashboard', desc: 'Your referral link, commissions, and payment history.', href: '#' },
               { icon: '📋', title: 'Product Knowledge', desc: 'Technical data sheets, ingredient lists, and training materials.', href: '#' },
-              { icon: '🛒', title: 'Trade Ordering', desc: 'Bulk pricing for verified studios and stockists.', href: '/shop-all' },
+              { icon: '🛒', title: 'Trade Ordering', desc: 'Bulk pricing for verified studios and stockists.', href: '/shop' },
               { icon: '📊', title: 'Usage Analytics', desc: 'Track your affiliate performance and audience insights.', href: '#' },
             ].map(item => (
               <a key={item.title} href={item.href} className="group flex flex-col gap-3 p-6 rounded-xl transition-all hover:border-[var(--lime)]" style={{ background: 'var(--bg2)', border: '1px solid var(--rule)' }}>
