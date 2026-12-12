@@ -33,7 +33,7 @@ export default function BlogIndex() {
           <span className="eyebrow">The KONG Journal</span>
           <h1>Tattoo aftercare guides.</h1>
           <p className="lead">Straight answers on healing, numbing and sun protection, written for tattooed skin in the UK.</p>
-          <div className="blog-grid" data-rv>
+          <div className="blog-grid">
             {BLOG_POSTS.map((p, i) => (
               <Link key={p.slug} href={`/blog/${p.slug}`} className="blog-card">
                 <div className="blog-img">
