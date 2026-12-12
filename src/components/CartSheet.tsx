@@ -104,7 +104,7 @@ export default function CartSheet() {
               <span className="font-bold" style={{ fontFamily: 'var(--font-barlow-condensed)', fontSize: 18 }}>£{total.toFixed(2)}</span>
             </div>
             <a href="/checkout" className="btn btn-lime w-full">Checkout →</a>
-            <p className="text-center text-xs mt-2.5" style={{ color: 'var(--fg-40)' }}>Free UK delivery over £35</p>
+            <p className="text-center text-xs mt-2.5" style={{ color: 'var(--fg-40)' }}>Free UK delivery over £50</p>
           </div>
         )}
       </aside>

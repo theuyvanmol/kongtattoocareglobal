@@ -6,7 +6,7 @@ const DEFAULT_OG = `${BASE_URL}/assets/img/og-image.jpg`
 export const SITE_NAME = 'KONG Tattoo Care'
 export const SITE_TITLE = 'KONG Tattoo Care UK — Premium Tattoo Aftercare'
 export const SITE_DESC =
-  "The UK's #1 tattoo aftercare brand — artist-developed, dermatologist-tested. Shop Numb, Renew, Glow, Defend & Expert collections. Free UK delivery over £35."
+  "The UK's #1 tattoo aftercare brand — artist-developed, dermatologist-tested. Shop Numb, Renew, Glow, Defend & Expert collections. Free UK delivery over £50."
 
 export const defaultMetadata: Metadata = {
   metadataBase: new URL(BASE_URL),

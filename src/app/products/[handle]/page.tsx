@@ -11,6 +11,7 @@ import { productMetadata } from '@/lib/metadata'
 import { ZS_CATALOGUE, ZS_TONES, SITE_URL, shopifyForZsSlug, zsCollection, zsForTitle } from '@/lib/zs'
 import type { ShopifyProduct } from '@/lib/types'
 import type { CSSProperties } from 'react'
+import { contentForTitle } from '@/lib/product-content'
 
 export const revalidate = 60
 
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: { params: { handle: string } 
     if (!p) return {}
     const z = zsForTitle(p.title)
     const img = z ? `${SITE_URL}${z.images[0]}` : p.images.edges[0]?.node.url
-    const base = productMetadata(p.title, p.description || z?.description || '', img)
+    const c = contentForTitle(p.title)
+    const base = productMetadata(c.seoTitle || p.title, c.seoDescription || p.description || z?.description || '', img)
     return { ...base, alternates: { canonical: `${SITE_URL}/products/${p.handle}` } }
   } catch {
     return {}
@@ -74,7 +76,8 @@ export default async function ProductPage({ params }: { params: { handle: string
     ? z.images.map((src, i) => ({ src, alt: z.alt[i] || `KONG ${p.title}`, label: z.galleryLabels[i] || `View ${i + 1}` }))
     : p.images.edges.map((e, i) => ({ src: e.node.url, alt: e.node.altText || `KONG ${p.title}`, label: `View ${i + 1}` }))
 
-  const desc = (p.description || z?.description || '').trim()
+  const content = contentForTitle(p.title)
+  const desc = (p.description || content.about.join(' ') || z?.description || '').trim()
   const lead = desc.length > 220 ? `${desc.slice(0, 217).trimEnd()}...` : desc
 
   let related: ShopifyProduct[] = []
@@ -96,6 +99,7 @@ export default async function ProductPage({ params }: { params: { handle: string
         '@type': 'Product',
         name: p.title,
         description: desc,
+        sku: variants[0]?.id,
         image: imageUrls,
         brand: { '@type': 'Brand', name: p.vendor || 'KONG Tattoo Care' },
         offers: {
@@ -143,11 +147,34 @@ export default async function ProductPage({ params }: { params: { handle: string
                 </div>
               )}
               <ZsAddToCart product={p} variants={variants} />
+              <p className="spec-good"><strong>Good for:</strong> {content.goodFor}</p>
               <details className="product-notes">
                 <summary>Delivery and product details</summary>
-                <p>Free UK delivery on orders over £35. Artist-developed and dermatologist-tested.</p>
+                <p>Free UK delivery on orders over £50. Artist-developed and dermatologist-tested.</p>
                 {desc && <p style={{ whiteSpace: 'pre-line' }}>{desc}</p>}
               </details>
+            </div>
+          </div>
+        </section>
+        <section className="section product-info" aria-labelledby="about-title">
+          <div className="info-grid">
+            <div>
+              <h2 id="about-title">About {p.title}</h2>
+              {content.about.map((t) => (
+                <p key={t} className="lead">{t}</p>
+              ))}
+              {p.description && p.description.trim() && !content.about.join(' ').includes(p.description.trim().slice(0, 30)) && (
+                <p className="lead" style={{ whiteSpace: 'pre-line' }}>{p.description.trim()}</p>
+              )}
+            </div>
+            <div>
+              <h2>How to use</h2>
+              <ol className="howto">
+                {content.howTo.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ol>
+              <p className="lead">Free UK delivery on orders over £50. Questions? <Link className="under" href="/blog">Read our aftercare guides</Link>.</p>
             </div>
           </div>
         </section>

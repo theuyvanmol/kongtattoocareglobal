@@ -38,7 +38,7 @@ export default function Nav({ active }: { active?: string }) {
       <ZsEffects />
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="announce">
-        Free UK delivery over £35 · Use code KONG10 for 10% off ·{' '}
+        Free UK delivery over £50 · Use code KONG10 for 10% off ·{' '}
         <Link href="/bundle" style={{ textDecoration: 'underline' }}>Full bundle 20% off</Link>
       </div>
       <header>
