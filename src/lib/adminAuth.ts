@@ -2,8 +2,8 @@
 export const ADMIN_COOKIE = 'kong_admin'
 const MAX_AGE = 60 * 60 * 12 // 12 hours
 
-function enc(s: string) {
-  return new TextEncoder().encode(s)
+function enc(s: string): BufferSource {
+  return new TextEncoder().encode(s) as unknown as BufferSource
 }
 function toHex(buf: ArrayBuffer) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
