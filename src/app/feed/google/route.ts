@@ -7,6 +7,10 @@ const SITE = 'https://www.kongtattoocareglobal.com'
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const num = (gid: string) => gid.split('/').pop() || gid
 
+// Products containing anaesthetic actives (lidocaine/prilocaine) fall under Google's medicine policy,
+// so they are kept out of the Shopping feed. They stay on the website as normal.
+const EXCLUDE = /lidocaine|prilocaine|anaesthetic|anesthetic/i
+
 // Google Merchant Center product feed (RSS 2.0 + g: namespace), one item per variant.
 export async function GET() {
   const products = await getProducts(100)
@@ -14,6 +18,7 @@ export async function GET() {
   for (const p of products) {
     const imgs = p.images.edges.map(e => e.node.url)
     if (!imgs.length) continue
+    if (EXCLUDE.test(`${p.title} ${p.description} ${p.tags.join(' ')}`)) continue
     const desc = (p.description || p.title).replace(/\s+/g, ' ').trim().slice(0, 4900)
     for (const { node: v } of p.variants.edges) {
       const multi = p.variants.edges.length > 1
