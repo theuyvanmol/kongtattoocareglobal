@@ -1,6 +1,6 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
-import LiveNow from '@/components/LiveNow'
+import { useEffect, useState } from 'react'
+import LiveMap from '@/components/LiveMap'
 import GaPanel from '@/components/GaPanel'
 
 interface StripeCharge {
@@ -25,7 +25,6 @@ export default function AdminDashboard() {
   const [balance, setBalance] = useState<StripeBalance>({ available: 0, pending: 0 })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const globeRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     fetch('/api/admin/stripe')
@@ -37,84 +36,6 @@ export default function AdminDashboard() {
         setLoading(false)
       })
       .catch(e => { setError(String(e)); setLoading(false) })
-  }, [])
-
-  // Animated 3D dot globe
-  useEffect(() => {
-    const canvas = globeRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    const W = canvas.width = canvas.offsetWidth * 2
-    const H = canvas.height = canvas.offsetHeight * 2
-    canvas.style.width = canvas.offsetWidth + 'px'
-    canvas.style.height = canvas.offsetHeight + 'px'
-
-    const cx = W / 2, cy = H / 2
-    const R = Math.min(W, H) * 0.42
-    let angle = 0
-    let raf: number
-
-    const regions: [number, number][] = [
-      ...Array.from({ length: 80 }, () => [35 + Math.random() * 25, -10 + Math.random() * 40] as [number, number]),
-      ...Array.from({ length: 120 }, () => [25 + Math.random() * 50, -130 + Math.random() * 65] as [number, number]),
-      ...Array.from({ length: 80 }, () => [-50 + Math.random() * 60, -80 + Math.random() * 35] as [number, number]),
-      ...Array.from({ length: 100 }, () => [-35 + Math.random() * 72, -18 + Math.random() * 55] as [number, number]),
-      ...Array.from({ length: 160 }, () => [5 + Math.random() * 65, 25 + Math.random() * 115] as [number, number]),
-      ...Array.from({ length: 50 }, () => [-38 + Math.random() * 30, 115 + Math.random() * 40] as [number, number]),
-      ...Array.from({ length: 20 }, () => [50 + Math.random() * 10, -8 + Math.random() * 10] as [number, number]),
-    ]
-
-    function draw() {
-      ctx!.clearRect(0, 0, W, H)
-      const grd = ctx!.createRadialGradient(cx, cy, R * 0.3, cx, cy, R * 1.1)
-      grd.addColorStop(0, 'rgba(230,30,50,0.06)')
-      grd.addColorStop(1, 'rgba(0,0,0,0)')
-      ctx!.fillStyle = grd
-      ctx!.beginPath()
-      ctx!.arc(cx, cy, R * 1.1, 0, Math.PI * 2)
-      ctx!.fill()
-
-      ctx!.strokeStyle = 'rgba(255,255,255,0.04)'
-      ctx!.lineWidth = 1
-      ctx!.beginPath()
-      ctx!.arc(cx, cy, R, 0, Math.PI * 2)
-      ctx!.stroke()
-
-      ctx!.strokeStyle = 'rgba(255,255,255,0.04)'
-      ctx!.lineWidth = 0.5
-      for (let lat = -60; lat <= 60; lat += 30) {
-        const latRad = (lat * Math.PI) / 180
-        const ry = Math.cos(latRad) * R
-        const ys = cy + Math.sin(latRad) * R
-        ctx!.beginPath()
-        ctx!.ellipse(cx, ys, ry, ry * 0.15, 0, 0, Math.PI * 2)
-        ctx!.stroke()
-      }
-
-      regions.forEach(([lat, lon]) => {
-        const latRad = (lat * Math.PI) / 180
-        const lonRad = ((lon + angle) * Math.PI) / 180
-        const x3 = Math.cos(latRad) * Math.sin(lonRad)
-        const y3 = Math.sin(latRad)
-        const z3 = Math.cos(latRad) * Math.cos(lonRad)
-        if (z3 < 0) return
-        const px = cx + x3 * R
-        const py = cy - y3 * R
-        const brightness = 0.4 + z3 * 0.6
-        const isUK = lat > 50 && lon > -8 && lon < 2
-        ctx!.beginPath()
-        ctx!.arc(px, py, z3 * 3 + 1, 0, Math.PI * 2)
-        ctx!.fillStyle = isUK ? `rgba(230,30,50,${brightness})` : `rgba(200,255,0,${brightness * 0.6})`
-        ctx!.fill()
-      })
-
-      angle -= 0.12
-      raf = requestAnimationFrame(draw)
-    }
-    draw()
-    return () => cancelAnimationFrame(raf)
   }, [])
 
   const fmt = (n: number) => `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -269,27 +190,7 @@ export default function AdminDashboard() {
 
             {/* Live view + globe */}
             <GaPanel />
-            <div className="g-live">
-              <div className="live-panel">
-                <div className="live-head">
-                  <div className="live-dot" />
-                  <span className="live-head-title">Live visitors</span>
-                </div>
-                <div style={{ padding: '16px' }}>
-                  <LiveNow />
-                </div>
-              </div>
-              <div className="live-panel">
-                <div className="live-head">
-                  <div className="live-dot" style={{ animationDelay: '.5s' }} />
-                  <span className="live-head-title">Global reach</span>
-                </div>
-                <div className="globe-wrap">
-                  <canvas ref={globeRef} className="globe" style={{ width: '100%', height: '100%' }} />
-                  <span className="globe-label">🇬🇧 UK highlighted</span>
-                </div>
-              </div>
-            </div>
+            <LiveMap />
 
             {/* Recent Stripe orders */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
