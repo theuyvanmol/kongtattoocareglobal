@@ -37,7 +37,7 @@ export default function ZsVideoSlider({ asPage = false }: { asPage?: boolean }) 
           <Heading id="camera-title">Caught on Camera{asPage ? '' : '.'}</Heading>
           {asPage && <p className="lead">Watch KONG in action: studio sessions, aftercare and the people who wear their ink with pride.</p>}
         </div>
-        <a className="under" href="https://instagram.com/kongtattoocare" target="_blank" rel="noopener noreferrer">
+        <a className="under" href="https://www.instagram.com/kongtattoocare_uk/" target="_blank" rel="noopener noreferrer">
           Follow @kongtattoocare
         </a>
       </div>

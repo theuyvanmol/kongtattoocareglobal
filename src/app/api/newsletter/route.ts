@@ -1,73 +1,21 @@
 import { NextResponse } from 'next/server'
+import { kvCmd } from '@/lib/kv'
 
-const SHOPIFY_DOMAIN = process.env.SHOPIFY_STORE_DOMAIN || 'kongtattoocareglobal.myshopify.com'
-const SHOPIFY_TOKEN = process.env.SHOPIFY_ADMIN_TOKEN || ''
+export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
+
+const RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export async function POST(req: Request) {
   try {
-    const { email } = await req.json()
-    if (!email || !email.includes('@')) {
-      return NextResponse.json({ error: 'Invalid email' }, { status: 400 })
-    }
-
-    // Create / update Shopify customer with newsletter opt-in
-    const res = await fetch(`https://${SHOPIFY_DOMAIN}/admin/api/2026-10/customers.json`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Shopify-Access-Token': SHOPIFY_TOKEN,
-      },
-      body: JSON.stringify({
-        customer: {
-          email,
-          email_marketing_consent: {
-            state: 'subscribed',
-            opt_in_level: 'single_opt_in',
-          },
-          tags: 'newsletter-signup,web-footer',
-        },
-      }),
-    })
-
-    if (res.ok) {
-      return NextResponse.json({ ok: true })
-    }
-
-    // If customer already exists (422), try to update them
-    if (res.status === 422) {
-      // Search for existing customer
-      const searchRes = await fetch(
-        `https://${SHOPIFY_DOMAIN}/admin/api/2026-10/customers/search.json?query=email:${encodeURIComponent(email)}`,
-        {
-          headers: { 'X-Shopify-Access-Token': SHOPIFY_TOKEN },
-        }
-      )
-      const searchData = await searchRes.json()
-      const existing = searchData.customers?.[0]
-      if (existing) {
-        await fetch(`https://${SHOPIFY_DOMAIN}/admin/api/2026-10/customers/${existing.id}.json`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Shopify-Access-Token': SHOPIFY_TOKEN,
-          },
-          body: JSON.stringify({
-            customer: {
-              id: existing.id,
-              email_marketing_consent: {
-                state: 'subscribed',
-                opt_in_level: 'single_opt_in',
-              },
-            },
-          }),
-        })
-        return NextResponse.json({ ok: true })
-      }
-    }
-
-    return NextResponse.json({ error: 'Subscription failed' }, { status: 500 })
-  } catch (err) {
-    console.error('Newsletter error:', err)
-    return NextResponse.json({ error: 'Server error' }, { status: 500 })
+    const { email, website } = await req.json()
+    if (website) return NextResponse.json({ ok: true }) // honeypot
+    const e = String(email || '').trim().toLowerCase()
+    if (!RE.test(e) || e.length > 120) return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 })
+    // Hash: email -> signup date. Duplicates simply overwrite.
+    await kvCmd(['HSET', 'kong:subscribers', e, new Date().toISOString()])
+    return NextResponse.json({ ok: true })
+  } catch {
+    return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })
   }
 }

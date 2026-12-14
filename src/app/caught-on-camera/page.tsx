@@ -5,7 +5,7 @@ import ZsVideoSlider from '@/components/ZsVideoSlider'
 import { SITE_URL } from '@/lib/zs'
 
 const title = 'Caught on Camera | KONG Tattoo Care UK'
-const description = 'Watch KONG Tattoo Care in action: studio videos, aftercare and the UK tattoo community. Follow @kongtattoocare on Instagram.'
+const description = 'Watch KONG Tattoo Care in action: studio videos, aftercare and the UK tattoo community. Follow @kongtattoocare_uk on Instagram.'
 
 export const metadata: Metadata = {
   title: { absolute: title },

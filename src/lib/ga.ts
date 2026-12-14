@@ -38,8 +38,7 @@ async function accessToken(): Promise<string> {
 }
 
 async function call(method: 'runReport' | 'runRealtimeReport', body: object) {
-  const id = process.env.GA_PROPERTY_ID
-  if (!id) throw new Error('GA_PROPERTY_ID is not set')
+  const id = process.env.GA_PROPERTY_ID || '560748934' // property id is not a secret
   const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${id}:${method}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json' },
@@ -79,5 +78,16 @@ export async function getGaOverview(days: number) {
     pages: rows(pages).map(r => ({ path: r.d[0], views: r.m[0] })),
     sources: rows(sources).map(r => ({ channel: r.d[0], sessions: r.m[0] })),
     countries: rows(countries).map(r => ({ country: r.d[0], users: r.m[0] })),
+  }
+}
+
+export async function getGaLive() {
+  const [total, cities] = await Promise.all([
+    call('runRealtimeReport', { metrics: [{ name: 'activeUsers' }] }),
+    call('runRealtimeReport', { dimensions: [{ name: 'country' }, { name: 'city' }], metrics: [{ name: 'activeUsers' }], orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }], limit: 50 }),
+  ])
+  return {
+    liveNow: Number(total.rows?.[0]?.metricValues?.[0]?.value || 0),
+    places: rows(cities).map(r => ({ country: r.d[0], city: r.d[1], users: r.m[0] })),
   }
 }
