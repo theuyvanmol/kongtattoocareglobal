@@ -80,3 +80,14 @@ export async function getGaOverview(days: number) {
     countries: rows(countries).map(r => ({ country: r.d[0], users: r.m[0] })),
   }
 }
+
+export async function getGaLive() {
+  const [total, cities] = await Promise.all([
+    call('runRealtimeReport', { metrics: [{ name: 'activeUsers' }] }),
+    call('runRealtimeReport', { dimensions: [{ name: 'country' }, { name: 'city' }], metrics: [{ name: 'activeUsers' }], orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }], limit: 50 }),
+  ])
+  return {
+    liveNow: Number(total.rows?.[0]?.metricValues?.[0]?.value || 0),
+    places: rows(cities).map(r => ({ country: r.d[0], city: r.d[1], users: r.m[0] })),
+  }
+}
