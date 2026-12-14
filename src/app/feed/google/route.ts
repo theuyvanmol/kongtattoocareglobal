@@ -1,6 +1,6 @@
 import { getProducts } from '@/lib/shopify'
 
-export const revalidate = 1800 // refresh every 30 minutes
+export const dynamic = 'force-dynamic' // built on request, cached 30 min at the edge
 export const runtime = 'nodejs'
 
 const SITE = 'https://www.kongtattoocareglobal.com'
