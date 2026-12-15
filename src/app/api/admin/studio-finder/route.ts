@@ -61,7 +61,7 @@ async function googleSearch(key: string, lat: number, lon: number, radiusKm: num
       const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
         method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.nationalPhoneNumber,places.websiteUri,places.googleMapsUri,places.rating,places.userRatingCount,places.businessStatus,nextPageToken' },
-        body: JSON.stringify({ textQuery, includedType: 'tattoo_shop', strictTypeFiltering: false, regionCode: 'GB', pageSize: 20, ...(pageToken ? { pageToken } : {}), locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius: Math.min(radiusKm * 1000, 50000) } } }),
+        body: JSON.stringify({ textQuery, regionCode: 'GB', pageSize: 20, ...(pageToken ? { pageToken } : {}), locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius: Math.min(radiusKm * 1000, 50000) } } }),
       })
       const j = await r.json()
       if (!r.ok) throw new Error(j.error?.message || `Google Places ${r.status}`)
