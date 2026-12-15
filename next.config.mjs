@@ -4,6 +4,8 @@ const nextConfig = {
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '*.supabase.co' },
+      { protocol: 'https', hostname: 'www.kongtattoocareglobal.com' },
+      { protocol: 'https', hostname: 'kongtattoocareglobal.com' },
     ],
     formats: ['image/avif', 'image/webp'],
   },
