@@ -1,5 +1,5 @@
 import Stripe from 'stripe'
-import { createAdminClient } from './supabase'
+import { createClient } from '@supabase/supabase-js'
 import { slugify } from './stripe-catalog'
 
 export const stripe = () => new Stripe(process.env.STRIPE_SECRET_KEY || 'build-placeholder-no-key', { apiVersion: '2025-02-24.acacia' })
@@ -54,7 +54,10 @@ export async function saveProduct(e: EditorProduct): Promise<EditorProduct> {
 }
 
 export async function ensureBucket() {
-  const sb = createAdminClient()
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key) throw new Error('Photo storage is not configured (Supabase keys missing)')
+  const sb = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } })
   const { error } = await sb.storage.createBucket(BUCKET, { public: true, fileSizeLimit: 8 * 1024 * 1024 })
   if (error && !/already exists/i.test(error.message)) throw new Error(error.message)
   return sb
