@@ -97,6 +97,13 @@ export default function ZsStreetGallery() {
     setTimeout(() => { s.hold = false }, 3500)
   }
 
+  const goTo = (i: number) => {
+    const s = st.current
+    s.hold = true; s.v = 0
+    s.target = -i * STEP + 360 * Math.round((s.a + i * STEP) / 360)
+    setTimeout(() => { s.hold = false }, 3500)
+  }
+
   const g = GALLERY[front]
   const schema = {
     '@context': 'https://schema.org',
@@ -121,14 +128,9 @@ export default function ZsStreetGallery() {
     <section className="kg" id="gallery" aria-labelledby="kg-title" aria-roledescription="carousel" ref={root}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <div className="kg-top">
-        <div>
-          <span className="eyebrow">Caught on camera</span>
-          <h2 id="kg-title">Out on the street with KONG.</h2>
-        </div>
-        <div className="kg-nav">
-          <button type="button" onClick={() => go(-1)} aria-label="Previous photo">‹</button>
-          <button type="button" onClick={() => go(1)} aria-label="Next photo">›</button>
-        </div>
+        <span className="eyebrow">Caught on camera</span>
+        <h2 id="kg-title">Out on the street with KONG.</h2>
+        <p>Newcastle, winter 2026. Drag the ring to spin it.</p>
       </div>
       <div className="kg-stage" ref={stage}>
         <div className="kg-ring" ref={ring}>
@@ -139,8 +141,10 @@ export default function ZsStreetGallery() {
               ref={(n) => { cards.current[i] = n }}
               style={{ transform: `rotateY(${i * STEP}deg) translateZ(var(--r))`, ['--ar' as string]: `${p.w} / ${p.h}` }}
             >
+              <span className="kg-label" aria-hidden="true">{p.title}</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                className="kg-photo"
                 src={src(p.slug, 480)}
                 srcSet={p.widths.map((w) => `${src(p.slug, w)} ${w}w`).join(', ')}
                 sizes="(max-width: 760px) 220px, 300px"
@@ -151,12 +155,26 @@ export default function ZsStreetGallery() {
                 decoding="async"
                 draggable={false}
               />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="kg-refl" src={src(p.slug, 480)} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} />
             </figure>
           ))}
         </div>
       </div>
-      <p className="kg-cap" aria-live="polite"><b>{g.title}</b> <span>{g.caption}</span></p>
-      <p className="kg-hint">Drag to spin</p>
+      <div className="kg-foot">
+        <button type="button" className="kg-arrow" onClick={() => go(-1)} aria-label="Previous photo">‹</button>
+        <div className="kg-info" aria-live="polite">
+          <small>{String(front + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}</small>
+          <b>{g.title}</b>
+          <span>{g.caption}</span>
+          <div className="kg-dots">
+            {GALLERY.map((p, i) => (
+              <button type="button" key={p.slug} className={i === front ? 'on' : ''} onClick={() => goTo(i)} aria-label={`Show photo ${i + 1}: ${p.title}`} />
+            ))}
+          </div>
+        </div>
+        <button type="button" className="kg-arrow" onClick={() => go(1)} aria-label="Next photo">›</button>
+      </div>
     </section>
   )
 }
