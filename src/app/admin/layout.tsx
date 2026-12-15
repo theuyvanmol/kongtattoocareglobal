@@ -56,7 +56,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         .adm-user{padding:14px 16px;border-top:1px solid #1e1e1e;font-size:12px;color:#555;display:flex;justify-content:space-between;align-items:center}
         .adm-signout{background:none;border:none;color:#555;font-size:11px;cursor:pointer;padding:4px 8px;border-radius:5px;transition:color .12s}
         .adm-signout:hover{color:#ccc}
-        .adm-main{padding:32px 36px;min-width:0;background:#0f0f0f}
+        .adm-main{padding:32px 40px;min-width:0;background:#0f0f0f}
+        @media(min-width:1200px){.adm{grid-template-columns:250px minmax(0,1fr)}.adm-main{zoom:1.12;padding:30px 44px}.adm-side{zoom:1.08}}
+        @media(min-width:1700px){.adm-main{zoom:1.25}.adm-side{zoom:1.15}}
         .adm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #1e1e1e}
         .adm-head h1{font-size:clamp(22px,2vw,30px);font-weight:700;color:#fff;letter-spacing:-.5px}
         .adm-head small{font-size:12px;color:#555}
