@@ -1,67 +1,116 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { GALLERY } from '@/lib/gallery-data'
 import { SITE_URL } from '@/lib/zs'
 import '@/styles/zs-gallery.css'
 
 const src = (slug: string, w: number) => `/media/gallery/${slug}-${w}.webp`
+const N = GALLERY.length
+const STEP = 360 / N
 
 export default function ZsStreetGallery() {
   const root = useRef<HTMLElement>(null)
+  const ring = useRef<HTMLDivElement>(null)
+  const cards = useRef<(HTMLElement | null)[]>([])
+  const st = useRef({ a: 0, v: 0, drag: false, lastX: 0, hold: false, inView: false, target: null as number | null })
+  const [front, setFront] = useState(0)
+  const frontRef = useRef(0)
+
+  const paint = useCallback(() => {
+    const s = st.current
+    if (ring.current) ring.current.style.transform = `translateZ(calc(var(--r) * -1)) rotateY(${s.a.toFixed(2)}deg)`
+    let best = 0, bd = 999
+    cards.current.forEach((c, i) => {
+      if (!c) return
+      let d = (((i * STEP + s.a) % 360) + 540) % 360 - 180 // -180..180, 0 = facing viewer
+      const ad = Math.abs(d)
+      c.style.opacity = String(Math.max(0.18, 1 - ad / 150).toFixed(2))
+      if (ad < bd) { bd = ad; best = i }
+    })
+    if (best !== frontRef.current) { frontRef.current = best; setFront(best) }
+  }, [])
 
   useEffect(() => {
     const el = root.current
     if (!el) return
-    const slides = Array.from(el.querySelectorAll<HTMLElement>('.kg-slide'))
-    const live = new Set<HTMLElement>()
+    const s = st.current
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
-
-    const paint = () => {
-      raf = 0
-      const vh = window.innerHeight
-      live.forEach((s) => {
-        const r = s.getBoundingClientRect()
-        const p = (r.top + r.height / 2 - vh / 2) / ((vh + r.height) / 2)
-        s.style.setProperty('--p', Math.max(-1, Math.min(1, p)).toFixed(3))
-      })
+    let last = 0
+    const loop = (t: number) => {
+      const dt = Math.min(0.05, (t - last) / 1000 || 0.016)
+      last = t
+      if (s.target !== null) {
+        s.a += (s.target - s.a) * Math.min(1, dt * 7)
+        if (Math.abs(s.target - s.a) < 0.05) { s.a = s.target; s.target = null }
+      } else if (!s.drag) {
+        s.a += s.v * dt
+        s.v *= Math.pow(0.04, dt) // inertia decay
+        if (!still && !s.hold && Math.abs(s.v) < 4) s.a -= 7 * dt // idle spin
+      }
+      paint()
+      raf = requestAnimationFrame(loop)
     }
-    const tick = () => { if (!raf && !still) raf = requestAnimationFrame(paint) }
+    const io = new IntersectionObserver(([e]) => {
+      s.inView = e.isIntersecting
+      cancelAnimationFrame(raf)
+      if (s.inView) { last = performance.now(); raf = requestAnimationFrame(loop) }
+    }, { threshold: 0.15 })
+    io.observe(el)
+    paint()
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [paint])
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          const s = e.target as HTMLElement
-          if (e.isIntersecting) { live.add(s); s.classList.add('kg-in') } else live.delete(s)
-        })
-        tick()
-      },
-      { rootMargin: '10% 0px 10% 0px' }
-    )
-    slides.forEach((s) => io.observe(s))
-    window.addEventListener('scroll', tick, { passive: true })
-    window.addEventListener('resize', tick)
+  const stage = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const s = st.current
+    let id = -1, t0 = 0
+    const down = (e: PointerEvent) => { id = e.pointerId; s.drag = true; s.hold = true; s.v = 0; s.target = null; s.lastX = e.clientX; t0 = e.timeStamp }
+    const move = (e: PointerEvent) => {
+      if (!s.drag || e.pointerId !== id) return
+      const dx = e.clientX - s.lastX
+      s.lastX = e.clientX
+      s.a += dx * 0.32
+      const dt = Math.max(1, e.timeStamp - t0); t0 = e.timeStamp
+      s.v = (dx * 0.32) / (dt / 1000)
+    }
+    const up = () => { s.drag = false; id = -1; s.v = Math.max(-240, Math.min(240, s.v)); setTimeout(() => { s.hold = false }, 2500) }
+    el.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
     return () => {
-      io.disconnect()
-      window.removeEventListener('scroll', tick)
-      window.removeEventListener('resize', tick)
-      if (raf) cancelAnimationFrame(raf)
+      el.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
     }
   }, [])
 
+  const go = (dir: number) => {
+    const s = st.current
+    s.hold = true; s.v = 0
+    const base = s.target ?? s.a
+    s.target = Math.round(base / STEP) * STEP - dir * STEP
+    setTimeout(() => { s.hold = false }, 3500)
+  }
+
+  const g = GALLERY[front]
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'ImageGallery',
     name: 'KONG Tattoo Care on the street in Newcastle',
     url: `${SITE_URL}/#gallery`,
-    image: GALLERY.map((g) => ({
+    image: GALLERY.map((p) => ({
       '@type': 'ImageObject',
-      contentUrl: `${SITE_URL}${src(g.slug, g.widths[g.widths.length - 1])}`,
-      name: g.title,
-      caption: g.caption,
-      description: g.alt,
-      width: g.widths[g.widths.length - 1],
-      height: Math.round((g.h / g.w) * g.widths[g.widths.length - 1]),
+      contentUrl: `${SITE_URL}${src(p.slug, p.widths[p.widths.length - 1])}`,
+      name: p.title,
+      caption: p.caption,
+      description: p.alt,
+      width: p.widths[p.widths.length - 1],
+      height: Math.round((p.h / p.w) * p.widths[p.widths.length - 1]),
       creditText: 'KONG Tattoo Care UK',
       creator: { '@type': 'Organization', name: 'KONG Tattoo Care UK' },
       copyrightNotice: 'KONG Tattoo Care UK',
@@ -69,38 +118,45 @@ export default function ZsStreetGallery() {
   }
 
   return (
-    <section className="kg" id="gallery" aria-labelledby="kg-title" ref={root}>
+    <section className="kg" id="gallery" aria-labelledby="kg-title" aria-roledescription="carousel" ref={root}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <header className="kg-head">
-        <span className="eyebrow">Caught on camera</span>
-        <h2 id="kg-title">Out on the street with KONG.</h2>
-        <p>Newcastle, winter 2026. The team, the giveaways and the people who stopped to say hello.</p>
-      </header>
-      {GALLERY.map((g, i) => {
-        const set = g.widths.map((w) => `${src(g.slug, w)} ${w}w`).join(', ')
-        return (
-          <figure className={`kg-slide${i % 2 ? ' kg-alt' : ''}`} key={g.slug} style={{ ['--ar' as string]: `${g.w} / ${g.h}` }}>
-            <div className="kg-bg" style={{ backgroundImage: `url(${g.blur})` }} aria-hidden="true" />
-            <div className="kg-fig">
+      <div className="kg-top">
+        <div>
+          <span className="eyebrow">Caught on camera</span>
+          <h2 id="kg-title">Out on the street with KONG.</h2>
+        </div>
+        <div className="kg-nav">
+          <button type="button" onClick={() => go(-1)} aria-label="Previous photo">‹</button>
+          <button type="button" onClick={() => go(1)} aria-label="Next photo">›</button>
+        </div>
+      </div>
+      <div className="kg-stage" ref={stage}>
+        <div className="kg-ring" ref={ring}>
+          {GALLERY.map((p, i) => (
+            <figure
+              className="kg-card"
+              key={p.slug}
+              ref={(n) => { cards.current[i] = n }}
+              style={{ transform: `rotateY(${i * STEP}deg) translateZ(var(--r))`, ['--ar' as string]: `${p.w} / ${p.h}` }}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={src(g.slug, 828)}
-                srcSet={set}
-                sizes="(max-width: 760px) 100vw, 60vh"
-                alt={g.alt}
-                width={828}
-                height={Math.round((g.h / g.w) * 828)}
+                src={src(p.slug, 480)}
+                srcSet={p.widths.map((w) => `${src(p.slug, w)} ${w}w`).join(', ')}
+                sizes="(max-width: 760px) 220px, 300px"
+                alt={p.alt}
+                width={480}
+                height={Math.round((p.h / p.w) * 480)}
                 loading="lazy"
                 decoding="async"
+                draggable={false}
               />
-            </div>
-            <figcaption className="kg-cap">
-              <b>{g.title}</b>
-              <span>{g.caption}</span>
-            </figcaption>
-          </figure>
-        )
-      })}
+            </figure>
+          ))}
+        </div>
+      </div>
+      <p className="kg-cap" aria-live="polite"><b>{g.title}</b> <span>{g.caption}</span></p>
+      <p className="kg-hint">Drag to spin</p>
     </section>
   )
 }
