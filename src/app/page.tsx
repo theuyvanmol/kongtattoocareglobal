@@ -3,7 +3,7 @@ import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import ZsVideoSlider from '@/components/ZsVideoSlider'
 import ZsAmbassador from '@/components/ZsAmbassador'
-import ZsGallery from '@/components/ZsGallery'
+import ZsStreetGallery from '@/components/ZsStreetGallery'
 import ZsBundlePromo from '@/components/ZsBundlePromo'
 import { getProducts } from '@/lib/catalog'
 import { fixLinks, SITE_URL } from '@/lib/zs'
@@ -61,7 +61,7 @@ export default async function HomePage() {
         <div dangerouslySetInnerHTML={{ __html: fixLinks(HOME_A.slice(HOME_A.indexOf('<section class="section product-feature" id="best-sellers"')), products) }} />
         <ZsVideoSlider />
         <ZsAmbassador />
-        <ZsGallery />
+        <ZsStreetGallery />
         <div dangerouslySetInnerHTML={{ __html: fixLinks(HOME_B, products) }} />
       </main>
       <Footer />
