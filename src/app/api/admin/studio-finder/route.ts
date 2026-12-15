@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { kvCmd } from '@/lib/kv'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -40,12 +41,23 @@ async function overpass(q: string): Promise<El[]> {
 
 // ── Google Places (New) — used automatically when GOOGLE_PLACES_API_KEY is set in Vercel ──
 interface GPlace { id: string; displayName?: { text: string }; formattedAddress?: string; location?: { latitude: number; longitude: number }; nationalPhoneNumber?: string; websiteUri?: string; googleMapsUri?: string; rating?: number; userRatingCount?: number; businessStatus?: string }
+// Hard monthly cap so Google usage can never go past the free allowance (Text Search Enterprise = 1,000 free/month).
+const MONTHLY_CAP = 900
+class CapReached extends Error {}
+async function takeBudget(): Promise<void> {
+  const key = `kong:places-usage:${new Date().toISOString().slice(0, 7)}`
+  const n = Number(await kvCmd(['INCR', key]))
+  if (!Number.isFinite(n)) throw new CapReached('Usage counter unavailable, so Google search is paused to protect you from charges')
+  if (n === 1) await kvCmd(['EXPIRE', key, 3600 * 24 * 40])
+  if (n > MONTHLY_CAP) throw new CapReached(`Monthly free Google limit reached (${MONTHLY_CAP} searches)`)
+}
 async function googleSearch(key: string, lat: number, lon: number, radiusKm: number, place: string): Promise<GPlace[]> {
   const found = new Map<string, GPlace>()
   const queries = [`tattoo studio in ${place}`, `tattoo shop near ${place}`]
   for (const textQuery of queries) {
     let pageToken = ''
     for (let page = 0; page < 3; page++) {
+      await takeBudget()
       const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
         method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.nationalPhoneNumber,places.websiteUri,places.googleMapsUri,places.rating,places.userRatingCount,places.businessStatus,nextPageToken' },
@@ -78,8 +90,11 @@ export async function GET(req: Request) {
     }
 
     const gkey = process.env.GOOGLE_PLACES_API_KEY || ''
+    let capMsg = ''
     if (gkey && !tile) {
-      const gp = await googleSearch(gkey, lat, lon, radius, place)
+      let gp: GPlace[] | null = null
+      try { gp = await googleSearch(gkey, lat, lon, radius, place) } catch (e) { capMsg = e instanceof Error ? e.message : 'Google search unavailable' }
+      if (gp) {
       const gs = gp.filter(p => p.location && p.businessStatus !== 'CLOSED_PERMANENTLY').map(p => ({
         id: `g_${p.id}`, name: p.displayName?.text || 'Tattoo studio', lat: p.location!.latitude, lon: p.location!.longitude,
         address: p.formattedAddress || '', phone: p.nationalPhoneNumber || '', email: '', website: p.websiteUri || '', instagram: '', hours: '',
@@ -88,6 +103,7 @@ export async function GET(req: Request) {
       })).filter(x => x.km <= radius * 1.3)
       gs.sort((a, b) => a.km - b.km)
       return NextResponse.json({ source: 'google', centre: { lat, lon, name: cname }, count: gs.length, studios: gs })
+      }
     }
     const q = tile
       ? `[out:json][timeout:45];nwr["shop"="tattoo"](${tile.join(',')});out center tags;`
@@ -105,7 +121,7 @@ export async function GET(req: Request) {
       }
     }).filter(Boolean) as { km: number; name: string }[]
     studios.sort((a, b) => a.km - b.km)
-    return NextResponse.json({ source: 'osm', centre: { lat, lon, name: cname }, count: studios.length, studios })
+    return NextResponse.json({ source: 'osm', note: capMsg, centre: { lat, lon, name: cname }, count: studios.length, studios })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 502 })
   }
