@@ -8,6 +8,7 @@ const NAV: [string, string, string?][] = [
   ['/admin/payments', 'Payments'],
   ['/admin/customers', 'Customers'],
   ['/admin/stripe-discounts', 'Stripe Discounts'],
+  ['/admin/catalog', 'Products'],
   ['---', 'TEAM & PARTNERS'],
   ['/admin/artists', 'KONG Artists & Stock'],
   ['/admin/studios', 'Studios & Stock'],

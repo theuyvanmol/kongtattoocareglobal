@@ -1,4 +1,8 @@
 import type { ShopifyProduct, ShopifyCollection } from './types'
+import { stripeProducts } from './stripe-catalog'
+
+// CATALOG_SOURCE=stripe switches every product read to Stripe. Default stays Shopify until switched.
+const fromStripe = () => process.env.CATALOG_SOURCE === 'stripe'
 
 const DOMAIN = process.env.SHOPIFY_STORE_DOMAIN || 'kongtattoocareglobal.myshopify.com'
 const TOKEN = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN || process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN || process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN || process.env.SHOPIFY_STOREFRONT_PUBLIC_TOKEN || ''
@@ -39,6 +43,11 @@ async function shopifyFetch<T>(query: string, variables: Record<string, unknown>
 
 // ── Products ──────────────────────────────────────────────────────────────
 export async function getProducts(first = 50): Promise<ShopifyProduct[]> {
+  if (fromStripe()) return (await stripeProducts()).slice(0, first)
+  return getShopifyProducts(first)
+}
+
+export async function getShopifyProducts(first = 50): Promise<ShopifyProduct[]> {
   const data = await shopifyFetch<{ products: { edges: { node: ShopifyProduct }[] } }>(`
     query Products($first: Int!) {
       products(first: $first, sortKey: TITLE) {
@@ -50,6 +59,7 @@ export async function getProducts(first = 50): Promise<ShopifyProduct[]> {
 }
 
 export async function getProduct(handle: string): Promise<ShopifyProduct | null> {
+  if (fromStripe()) return (await stripeProducts()).find(p => p.handle === handle) ?? null
   const data = await shopifyFetch<{ product: ShopifyProduct | null }>(`
     query Product($handle: String!) {
       product(handle: $handle) { ${PRODUCT_FIELDS} }
@@ -59,6 +69,7 @@ export async function getProduct(handle: string): Promise<ShopifyProduct | null>
 }
 
 export async function getProductHandles(): Promise<string[]> {
+  if (fromStripe()) return (await stripeProducts()).map(p => p.handle)
   const data = await shopifyFetch<{ products: { edges: { node: { handle: string } }[] } }>(`
     query Handles {
       products(first: 250, sortKey: TITLE) {
@@ -71,6 +82,7 @@ export async function getProductHandles(): Promise<string[]> {
 
 // ── Collections ───────────────────────────────────────────────────────────
 export async function getCollection(handle: string): Promise<ShopifyCollection | null> {
+  if (fromStripe()) return null
   const data = await shopifyFetch<{ collection: ShopifyCollection | null }>(`
     query Collection($handle: String!) {
       collection(handle: $handle) {
