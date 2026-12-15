@@ -82,8 +82,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
 
-        {/* Shopify headless analytics bridge */}
-        <Script src="/assets/shopify-analytics.js" strategy="afterInteractive" />
 
         {/* Theme init — always dark, no light theme */}
         <Script id="theme-init" strategy="beforeInteractive">{`

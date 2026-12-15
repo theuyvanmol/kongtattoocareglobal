@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { getProducts } from '@/lib/shopify'
+import { getProducts } from '@/lib/catalog'
 
 const BASE = 'https://www.kongtattoocareglobal.com'
 

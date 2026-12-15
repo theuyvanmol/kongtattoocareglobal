@@ -11,7 +11,7 @@ export async function GET() {
   try {
     const list = await stripe().products.list({ limit: 100, expand: ['data.default_price'] })
     const products = list.data.map((p: Stripe.Product) => fromStripeProduct(p)).sort((a, b) => a.name.localeCompare(b.name))
-    return NextResponse.json({ products, source: process.env.CATALOG_SOURCE === 'stripe' ? 'stripe' : 'shopify' })
+    return NextResponse.json({ products })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 })
   }
