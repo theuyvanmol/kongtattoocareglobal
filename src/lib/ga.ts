@@ -94,18 +94,18 @@ async function getGaLiveRaw() {
 
 
 // ── Caching: GA4 has an hourly token quota, so reuse results and fall back to the last good copy ──
-const cache = new Map<string, { at: number; data: unknown }>()
-async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
-  const hit = cache.get(key)
+const memoStore = new Map<string, { at: number; data: unknown }>()
+async function memo<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
+  const hit = memoStore.get(key)
   if (hit && Date.now() - hit.at < ttlMs) return hit.data as T
   try {
     const data = await fn()
-    cache.set(key, { at: Date.now(), data })
+    memoStore.set(key, { at: Date.now(), data })
     return data
   } catch (e) {
     if (hit) return hit.data as T // quota/outage: show the last good numbers instead of an error
     throw e
   }
 }
-export const getGaOverview = (days: number) => cached(`o${days}`, 15 * 60 * 1000, () => getGaOverviewRaw(days))
-export const getGaLive = () => cached('live', 60 * 1000, () => getGaLiveRaw())
+export const getGaOverview = (days: number) => memo(`o${days}`, 15 * 60 * 1000, () => getGaOverviewRaw(days))
+export const getGaLive = () => memo('live', 60 * 1000, () => getGaLiveRaw())

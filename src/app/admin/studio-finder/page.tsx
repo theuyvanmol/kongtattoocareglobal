@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-interface Studio { id: string; name: string; lat: number; lon: number; address: string; phone: string; email: string; website: string; instagram: string; hours: string; km: number }
+interface Studio { id: string; name: string; lat: number; lon: number; address: string; phone: string; email: string; website: string; instagram: string; hours: string; km: number; mapsUrl?: string; rating?: number; reviews?: number }
 interface Out { status: string; notes: string }
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global { interface Window { L?: any } }
@@ -34,6 +34,7 @@ export default function StudioFinder() {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const [mapReady, setMapReady] = useState(false)
+  const [source, setSource] = useState('')
   const mapEl = useRef<HTMLDivElement>(null)
   const map = useRef<any>(null)
   const layer = useRef<any>(null)
@@ -61,9 +62,21 @@ export default function StudioFinder() {
         const res = await fetch(base)
         const j = await res.json()
         if (!res.ok) { setMsg(j.error || 'Search failed'); setBusy(false); return }
-        setStudios(j.studios); setSel('')
+        setStudios(j.studios); setSel(''); setSource(j.source || '')
         setMsg(`${j.count} studios found within ${r} km of ${p}`)
         if (map.current) map.current.setView([j.centre.lat, j.centre.lon], r <= 10 ? 12 : r <= 25 ? 11 : r <= 50 ? 10 : 9)
+      } else if (source === 'google') {
+        const cities = ['London', 'Birmingham', 'Manchester', 'Leeds', 'Glasgow', 'Liverpool', 'Newcastle upon Tyne', 'Sheffield', 'Bristol', 'Edinburgh', 'Cardiff', 'Belfast', 'Leicester', 'Nottingham', 'Southampton', 'Portsmouth', 'Brighton', 'Plymouth', 'Aberdeen', 'Dundee', 'Sunderland', 'Middlesbrough', 'Hull', 'Stoke-on-Trent', 'Coventry', 'Bradford', 'Wolverhampton', 'Derby', 'Swansea', 'Reading', 'Norwich', 'Exeter', 'Oxford', 'Cambridge', 'York', 'Bournemouth', 'Peterborough', 'Ipswich', 'Preston', 'Blackpool', 'Carlisle', 'Durham', 'Lincoln', 'Gloucester', 'Inverness', 'Stirling', 'Newport', 'Luton', 'Milton Keynes', 'Northampton']
+        const all = new Map<string, Studio>(); setStudios([]); setSel('')
+        if (map.current) map.current.setView([54.2, -2.5], 6)
+        for (let i = 0; i < cities.length; i++) {
+          try {
+            const res = await fetch(`/api/admin/studio-finder?place=${encodeURIComponent(cities[i])}&radius=20`); const j = await res.json()
+            if (res.ok) j.studios.forEach((x: Studio) => all.set(x.id, x))
+          } catch { /* skip city */ }
+          setStudios(Array.from(all.values()).sort((a, b) => a.km - b.km)); setMsg(`Searching UK cities… ${i + 1}/${cities.length}, ${all.size} studios so far`)
+        }
+        setMsg(`${all.size} studios found across ${cities.length} UK cities`)
       } else {
         // UK split into regions so each request stays small and fast
         const tiles: number[][] = []
@@ -150,7 +163,7 @@ export default function StudioFinder() {
               <div key={s.id} style={{ ...box, padding: 12, borderColor: open ? '#C8FF00' : '#222' }}>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }} onClick={() => focus(s)}>
                   <span style={{ width: 10, height: 10, borderRadius: 10, background: STATUS[o?.status || 'new'].color, flexShrink: 0 }} />
-                  <b style={{ fontSize: 14, flex: 1 }}>{s.name}</b><span style={{ fontSize: 11, color: '#777' }}>{s.km} km</span>
+                  <b style={{ fontSize: 14, flex: 1 }}>{s.name}</b><span style={{ fontSize: 11, color: '#777' }}>{s.rating ? `★ ${s.rating} (${s.reviews}) · ` : ''}{s.km} km</span>
                 </div>
                 <div style={{ fontSize: 12, color: '#888', margin: '4px 0 0 18px' }}>{s.address || 'No address listed'}</div>
                 {open && (
@@ -160,7 +173,7 @@ export default function StudioFinder() {
                       {s.instagram && <a style={{ color: '#C8FF00' }} href={s.instagram} target="_blank" rel="noreferrer">Instagram</a>}
                       {s.email && <a style={{ color: '#C8FF00' }} href={`mailto:${s.email}`}>{s.email}</a>}
                       {s.phone && <a style={{ color: '#C8FF00' }} href={`tel:${s.phone}`}>{s.phone}</a>}
-                      <a style={{ color: '#C8FF00' }} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + ' ' + s.address)}`} target="_blank" rel="noreferrer">Google Maps</a>
+                      <a style={{ color: '#C8FF00' }} href={s.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + ' ' + s.address)}`} target="_blank" rel="noreferrer">Google Maps</a>
                     </div>
                     {!s.website && !s.instagram && !s.email && !s.phone && <div style={{ color: '#888' }}>No contact details listed. Use the Google Maps link to find them.</div>}
                     {s.hours && <div style={{ color: '#888' }}>Hours: {s.hours}</div>}
@@ -176,7 +189,7 @@ export default function StudioFinder() {
         </div>
       </div>
       <style>{`@media(max-width:1000px){.sf-grid{grid-template-columns:1fr!important}}`}</style>
-      <div style={{ fontSize: 11, color: '#555', marginTop: 12 }}>Studio data © OpenStreetMap contributors. Coverage is good but not complete, so check the Google Maps link for studios with missing details.</div>
+      <div style={{ fontSize: 11, color: '#555', marginTop: 12 }}>{source === 'google' ? 'Studio data from Google Maps.' : 'Studio data © OpenStreetMap contributors (free, but not complete). Add a Google Places API key in Vercel to use Google Maps data instead.'}</div>
     </div>
   )
 }

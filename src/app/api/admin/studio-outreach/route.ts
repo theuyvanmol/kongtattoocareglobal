@@ -15,7 +15,7 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   const b = await req.json().catch(() => null)
-  if (!b || typeof b.id !== 'string' || !/^[nwr]\d+$/.test(b.id)) return NextResponse.json({ error: 'Bad request' }, { status: 400 })
+  if (!b || typeof b.id !== 'string' || !/^([nwr]\d+|g_[A-Za-z0-9_-]{5,200})$/.test(b.id)) return NextResponse.json({ error: 'Bad request' }, { status: 400 })
   const status = STATUSES.includes(b.status) ? b.status : 'new'
   const val = { status, notes: String(b.notes || '').slice(0, 1000), name: String(b.name || '').slice(0, 120), updated: new Date().toISOString() }
   await kvCmd(['HSET', KEY, b.id, JSON.stringify(val)])
