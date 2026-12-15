@@ -31,6 +31,37 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   // Access is enforced on the server by middleware; this only marks the shell as ready.
   useEffect(() => { setAuthed(true) }, [])
 
+  // Count-up for dashboard numbers (cosmetic only; never changes the real value)
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const seen = new WeakMap<Element, string>()
+    const run = () => {
+      document.querySelectorAll('.adm-stat b').forEach(el => {
+        const txt = (el.textContent || '').trim()
+        if (seen.get(el) === txt) return
+        const m = txt.match(/^(£?)([\d,]+(?:\.\d+)?)(.*)$/)
+        seen.set(el, txt)
+        if (!m) return
+        const target = parseFloat(m[2].replace(/,/g, ''))
+        if (!isFinite(target) || target === 0) return
+        const dec = (m[2].split('.')[1] || '').length
+        const t0 = performance.now()
+        const step = (t: number) => {
+          const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3)
+          const v = (target * e).toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+          el.textContent = k < 1 ? `${m[1]}${v}${m[3]}` : txt
+          seen.set(el, el.textContent || '')
+          if (k < 1) requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+      })
+    }
+    const mo = new MutationObserver(() => run())
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true })
+    run()
+    return () => mo.disconnect()
+  }, [pathname])
+
   if (authed === null) return null
 
   async function handleSignOut() {
@@ -122,6 +153,50 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         .adm-tab:hover{color:#aaa}
         .adm-tab.active{color:#fff;border-bottom-color:#E61E32}
         .adm-modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid #222}
+
+        /* ── JARVIS layer: motion + glow (disabled for reduced-motion users) ── */
+        .adm{background:#0a0a0c}
+        .adm-main{position:relative;background:transparent;overflow:hidden}
+        .adm-main::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+          radial-gradient(900px 500px at 85% -10%,rgba(200,255,0,.07),transparent 60%),
+          radial-gradient(700px 500px at 0% 110%,rgba(230,30,50,.07),transparent 60%),
+          linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px,
+          linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px;
+          -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 85%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 85%)}
+        .adm-main>*{position:relative;z-index:1}
+        .adm-main::after{content:"";position:fixed;left:250px;right:0;top:0;height:2px;pointer-events:none;z-index:2;background:linear-gradient(90deg,transparent,#C8FF00,transparent);opacity:.6;animation:adm-scan 6s linear infinite}
+        .adm-side{background:linear-gradient(180deg,#101012,#0b0b0d);box-shadow:inset -1px 0 0 rgba(200,255,0,.08)}
+        .adm-logo-icon{box-shadow:0 0 0 0 rgba(230,30,50,.6);animation:adm-pulse 2.6s ease-out infinite}
+        .adm-nav a{position:relative;transition:background .18s,color .18s,transform .18s,padding .18s}
+        .adm-nav a:hover{transform:translateX(4px);background:rgba(200,255,0,.06);color:#e8ffa0}
+        .adm-nav a.active{background:linear-gradient(90deg,rgba(230,30,50,.95),rgba(230,30,50,.55));box-shadow:0 0 18px rgba(230,30,50,.35)}
+        .adm-nav a.active::before{content:"";position:absolute;left:-10px;top:20%;bottom:20%;width:3px;border-radius:3px;background:#C8FF00;box-shadow:0 0 10px #C8FF00}
+        .adm-head h1{background:linear-gradient(90deg,#fff 0%,#fff 55%,#C8FF00 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:adm-in .6s both}
+        .adm-head{border-bottom-color:rgba(200,255,0,.15);animation:adm-in .5s both}
+        .adm-stat,.adm-card,.adm-table-wrap{background:linear-gradient(160deg,rgba(26,26,30,.92),rgba(16,16,19,.92));backdrop-filter:blur(6px);animation:adm-in .55s cubic-bezier(.2,.7,.2,1) both;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden}
+        .adm-stat:hover,.adm-card:hover{transform:translateY(-3px);border-color:rgba(200,255,0,.45);box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 22px rgba(200,255,0,.12)}
+        .adm-stat::after,.adm-card::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);transform:skewX(-20deg);pointer-events:none}
+        .adm-stat:hover::after,.adm-card:hover::after{animation:adm-sweep .9s ease}
+        .adm-stat b{text-shadow:0 0 18px rgba(255,255,255,.12);font-variant-numeric:tabular-nums}
+        .adm-stat.lime b{text-shadow:0 0 20px rgba(200,255,0,.45)}
+        .adm-stat.red b{text-shadow:0 0 20px rgba(230,30,50,.5)}
+        .adm-stats>*:nth-child(1),.adm-main>*:nth-child(2){animation-delay:.05s}
+        .adm-stats>*:nth-child(2),.adm-main>*:nth-child(3){animation-delay:.12s}
+        .adm-stats>*:nth-child(3),.adm-main>*:nth-child(4){animation-delay:.19s}
+        .adm-stats>*:nth-child(4),.adm-main>*:nth-child(5){animation-delay:.26s}
+        .adm-main>*:nth-child(n+6){animation-delay:.32s}
+        table tbody tr{transition:background .15s,box-shadow .15s}
+        table tbody tr:hover{background:rgba(200,255,0,.05);box-shadow:inset 3px 0 0 #C8FF00}
+        .adm-main button,.adm-main a.adm-btn{transition:transform .15s,box-shadow .15s,filter .15s}
+        .adm-main button:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.12)}
+        .adm-main button:not(:disabled):active{transform:translateY(0) scale(.98)}
+        .adm-main input:focus,.adm-main select:focus,.adm-main textarea:focus{outline:none;border-color:#C8FF00!important;box-shadow:0 0 0 3px rgba(200,255,0,.15),0 0 16px rgba(200,255,0,.15)}
+        @keyframes adm-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+        @keyframes adm-sweep{to{left:130%}}
+        @keyframes adm-scan{0%{transform:translateY(-4px);opacity:0}8%{opacity:.6}92%{opacity:.6}100%{transform:translateY(100vh);opacity:0}}
+        @keyframes adm-pulse{0%{box-shadow:0 0 0 0 rgba(230,30,50,.55)}70%{box-shadow:0 0 0 14px rgba(230,30,50,0)}100%{box-shadow:0 0 0 0 rgba(230,30,50,0)}}
+        @media(max-width:900px){.adm-main::after{left:0}}
+        @media(prefers-reduced-motion:reduce){.adm *,.adm *::before,.adm *::after{animation:none!important;transition:none!important}.adm-main::after{display:none}}
         @media(max-width:900px){.adm{grid-template-columns:1fr}.adm-side{display:none}.adm-stats{grid-template-columns:repeat(2,1fr)}}
       `}</style>
       <div className="adm">
