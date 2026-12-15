@@ -1,4 +1,5 @@
 import type { ShopifyProduct } from './types'
+import { zsForTitle, SITE_URL } from './zs'
 
 // Products live in Stripe. Shape is mapped to the existing ShopifyProduct type so
 // every page, the cart and the Google feed keep working unchanged.
@@ -23,6 +24,13 @@ async function sget<T>(path: string): Promise<T> {
   return j as T
 }
 
+// Photos uploaded in KONG admin win; otherwise use the site's own packshots for that product.
+function productImages(p: StripeProduct): string[] {
+  if (p.images.length) return p.images
+  const z = zsForTitle(p.name)
+  return z ? z.images.map(i => `${SITE_URL}${i}`) : []
+}
+
 export function toShop(p: StripeProduct): ShopifyProduct | null {
   const price = typeof p.default_price === 'object' && p.default_price ? p.default_price : null
   if (!price || price.unit_amount == null) return null
@@ -44,7 +52,7 @@ export function toShop(p: StripeProduct): ShopifyProduct | null {
     productType: m.type || '',
     priceRange: { minVariantPrice: money, maxVariantPrice: money },
     compareAtPriceRange: compareMoney ? { minVariantPrice: compareMoney, maxVariantPrice: compareMoney } : undefined,
-    images: { edges: p.images.map(url => ({ node: { url, altText: p.name } })) },
+    images: { edges: productImages(p).map(url => ({ node: { url, altText: p.name } })) },
     variants: { edges: [{ node: {
       id: `stripe/Price/${price.id}`, title: 'Default Title', availableForSale: m.in_stock !== 'false',
       price: money, compareAtPrice: compareMoney, selectedOptions: [], sku: m.sku || null,
