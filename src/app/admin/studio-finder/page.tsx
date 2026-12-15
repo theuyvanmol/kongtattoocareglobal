@@ -54,15 +54,44 @@ export default function StudioFinder() {
   }, [])
 
   async function search(p = place, r = radius, uk = false) {
-    setBusy(true); setMsg(uk ? 'Searching the whole UK… this can take up to a minute' : 'Searching…')
+    setBusy(true); setMsg(uk ? 'Searching the whole UK, region by region…' : 'Searching…')
     try {
-      const res = await fetch(`/api/admin/studio-finder?place=${encodeURIComponent(p)}&radius=${r}${uk ? '&scope=uk' : ''}`)
-      const j = await res.json()
-      if (!res.ok) { setMsg(j.error || 'Search failed'); setBusy(false); return }
-      setStudios(j.studios); setSel('')
-      setMsg(`${j.count} studios found ${uk ? 'across the UK' : `within ${r} km of ${p}`}`)
-      if (map.current && !uk) map.current.setView([j.centre.lat, j.centre.lon], r <= 10 ? 12 : r <= 25 ? 11 : r <= 50 ? 10 : 9)
-      else if (map.current) map.current.setView([54.2, -2.5], 6)
+      const base = `/api/admin/studio-finder?place=${encodeURIComponent(p)}&radius=${r}`
+      if (!uk) {
+        const res = await fetch(base)
+        const j = await res.json()
+        if (!res.ok) { setMsg(j.error || 'Search failed'); setBusy(false); return }
+        setStudios(j.studios); setSel('')
+        setMsg(`${j.count} studios found within ${r} km of ${p}`)
+        if (map.current) map.current.setView([j.centre.lat, j.centre.lon], r <= 10 ? 12 : r <= 25 ? 11 : r <= 50 ? 10 : 9)
+      } else {
+        // UK split into regions so each request stays small and fast
+        const tiles: number[][] = []
+        for (let s0 = 49.8; s0 < 60.9; s0 += 1.4) for (let w = -8.7; w < 1.8; w += 2.6) tiles.push([s0, w, Math.min(s0 + 1.4, 60.9), Math.min(w + 2.6, 1.8)].map(n => Math.round(n * 100) / 100))
+        const c0 = await (await fetch(`${base.replace(/radius=\d+/, 'radius=1')}`)).json()
+        if (!c0.centre) { setMsg(c0.error || 'Could not find that place'); setBusy(false); return }
+        const cq = `&clat=${c0.centre.lat}&clon=${c0.centre.lon}`
+        const all = new Map<string, Studio>(); let done = 0, failed = 0
+        setStudios([]); setSel('')
+        if (map.current) map.current.setView([54.2, -2.5], 6)
+        // A tile that times out is split into four smaller ones and retried (busy cities like London)
+        const fetchTile = async (t: number[], depth = 0): Promise<void> => {
+          try {
+            const res = await fetch(`${base}${cq}&bbox=${t.join(',')}`); const j = await res.json()
+            if (res.ok) { j.studios.forEach((x: Studio) => all.set(x.id, x)); return }
+          } catch { /* fall through to split */ }
+          if (depth >= 2) { failed++; return }
+          const [s0, w, n, e] = t, ms = (s0 + n) / 2, mw = (w + e) / 2
+          for (const q4 of [[s0, w, ms, mw], [s0, mw, ms, e], [ms, w, n, mw], [ms, mw, n, e]]) await fetchTile(q4.map(v => Math.round(v * 100) / 100), depth + 1)
+        }
+        for (let i = 0; i < tiles.length; i += 2) {
+          await Promise.all(tiles.slice(i, i + 2).map(t => fetchTile(t)))
+          done = Math.min(i + 2, tiles.length)
+          setStudios([...all.values()].sort((a, b) => a.km - b.km))
+          setMsg(`Searching the UK… ${done}/${tiles.length} regions, ${all.size} studios so far`)
+        }
+        setMsg(`${all.size} studios found across the UK${failed ? ` (${failed} empty regions skipped — press Whole UK again to retry)` : ''}`)
+      }
     } catch { setMsg('Search failed. Try again in a moment.') }
     setBusy(false)
   }

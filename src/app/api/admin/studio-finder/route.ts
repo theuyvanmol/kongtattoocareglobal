@@ -41,16 +41,20 @@ export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams
   const place = (sp.get('place') || 'Newcastle upon Tyne').trim()
   const radius = Math.min(Math.max(Number(sp.get('radius') || 15), 1), 100)
-  const uk = sp.get('scope') === 'uk'
+  const bbox = (sp.get('bbox') || '').split(',').map(Number)
+  const tile = bbox.length === 4 && bbox.every(n => Number.isFinite(n)) ? bbox : null
   try {
     // Centre point (also used to sort by distance)
-    const g = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gb&q=${encodeURIComponent(place)}`, { headers: { 'User-Agent': UA }, cache: 'no-store' })
-    const geo = (await g.json()) as { lat: string; lon: string; display_name: string }[]
-    if (!geo[0]) return NextResponse.json({ error: `Couldn't find "${place}" in the UK` }, { status: 404 })
-    const lat = Number(geo[0].lat), lon = Number(geo[0].lon)
+    let lat = Number(sp.get('clat')), lon = Number(sp.get('clon')), cname = place
+    if (!(tile && Number.isFinite(lat) && Number.isFinite(lon) && sp.get('clat'))) {
+      const g = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gb&q=${encodeURIComponent(place)}`, { headers: { 'User-Agent': UA }, cache: 'no-store' })
+      const geo = (await g.json()) as { lat: string; lon: string; display_name: string }[]
+      if (!geo[0]) return NextResponse.json({ error: `Couldn't find "${place}" in the UK` }, { status: 404 })
+      lat = Number(geo[0].lat); lon = Number(geo[0].lon); cname = geo[0].display_name
+    }
 
-    const q = uk
-      ? `[out:json][timeout:55];area["ISO3166-1"="GB"]->.a;nwr["shop"="tattoo"](area.a);out center tags;`
+    const q = tile
+      ? `[out:json][timeout:45];nwr["shop"="tattoo"](${tile.join(',')});out center tags;`
       : `[out:json][timeout:40];nwr["shop"="tattoo"](around:${Math.round(radius * 1000)},${lat},${lon});out center tags;`
     const els = await overpass(q)
     const studios = els.map(e => {
@@ -65,7 +69,7 @@ export async function GET(req: Request) {
       }
     }).filter(Boolean) as { km: number; name: string }[]
     studios.sort((a, b) => a.km - b.km)
-    return NextResponse.json({ centre: { lat, lon, name: geo[0].display_name }, count: studios.length, studios })
+    return NextResponse.json({ centre: { lat, lon, name: cname }, count: studios.length, studios })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 502 })
   }
