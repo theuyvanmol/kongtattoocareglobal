@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 const NAV: [string, string, string?][] = [
   ['/admin', 'Dashboard'],
   ['---', 'SALES'],
+  ['/admin/shipping', 'Orders & Shipping'],
   ['/admin/payments', 'Payments'],
   ['/admin/customers', 'Customers'],
   ['/admin/stripe-discounts', 'Stripe Discounts'],

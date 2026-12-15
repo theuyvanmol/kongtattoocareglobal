@@ -1,4 +1,5 @@
 'use client'
+import InsightsPanel from '@/components/InsightsPanel'
 import { useEffect, useState } from 'react'
 import LiveMap from '@/components/LiveMap'
 import GaPanel from '@/components/GaPanel'
@@ -189,6 +190,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* Live view + globe */}
+            <InsightsPanel />
             <GaPanel />
             <LiveMap />
 
