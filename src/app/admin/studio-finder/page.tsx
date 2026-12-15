@@ -63,7 +63,7 @@ export default function StudioFinder() {
         const j = await res.json()
         if (!res.ok) { setMsg(j.error || 'Search failed'); setBusy(false); return }
         setStudios(j.studios); setSel(''); setSource(j.source || '')
-        setMsg(`${j.count} studios found within ${r} km of ${p}`)
+        setMsg(`${j.count} studios found within ${r} km of ${p}${j.note ? ` (${j.note}; showing free OpenStreetMap data instead)` : ''}`)
         if (map.current) map.current.setView([j.centre.lat, j.centre.lon], r <= 10 ? 12 : r <= 25 ? 11 : r <= 50 ? 10 : 9)
       } else if (source === 'google') {
         const cities = ['London', 'Birmingham', 'Manchester', 'Leeds', 'Glasgow', 'Liverpool', 'Newcastle upon Tyne', 'Sheffield', 'Bristol', 'Edinburgh', 'Cardiff', 'Belfast', 'Leicester', 'Nottingham', 'Southampton', 'Portsmouth', 'Brighton', 'Plymouth', 'Aberdeen', 'Dundee', 'Sunderland', 'Middlesbrough', 'Hull', 'Stoke-on-Trent', 'Coventry', 'Bradford', 'Wolverhampton', 'Derby', 'Swansea', 'Reading', 'Norwich', 'Exeter', 'Oxford', 'Cambridge', 'York', 'Bournemouth', 'Peterborough', 'Ipswich', 'Preston', 'Blackpool', 'Carlisle', 'Durham', 'Lincoln', 'Gloucester', 'Inverness', 'Stirling', 'Newport', 'Luton', 'Milton Keynes', 'Northampton']
