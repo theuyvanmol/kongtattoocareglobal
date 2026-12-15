@@ -87,7 +87,7 @@ export default function StudioFinder() {
         for (let i = 0; i < tiles.length; i += 2) {
           await Promise.all(tiles.slice(i, i + 2).map(t => fetchTile(t)))
           done = Math.min(i + 2, tiles.length)
-          setStudios([...all.values()].sort((a, b) => a.km - b.km))
+          setStudios(Array.from(all.values()).sort((a, b) => a.km - b.km))
           setMsg(`Searching the UK… ${done}/${tiles.length} regions, ${all.size} studios so far`)
         }
         setMsg(`${all.size} studios found across the UK${failed ? ` (${failed} empty regions skipped — press Whole UK again to retry)` : ''}`)

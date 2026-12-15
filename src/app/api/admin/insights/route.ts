@@ -29,8 +29,8 @@ export async function GET() {
         const p = prod.get(n) || { qty: 0, revenue: 0 }; p.qty += l.qty; p.revenue += l.total; prod.set(n, p)
       }
     }
-    for (const c of seen.values()) if (c > 1) repeat++
-    const best = [...prod.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.qty - a.qty).slice(0, 8)
+    Array.from(seen.values()).forEach(c => { if (c > 1) repeat++ })
+    const best = Array.from(prod.entries()).map(([name, v]) => ({ name, ...v })).sort((a, b) => b.qty - a.qty).slice(0, 8)
     const rev30 = days.reduce((s, d) => s + d.revenue, 0), ord30 = days.reduce((s, d) => s + d.orders, 0)
     return NextResponse.json({ days, best, today, todayRev, rev30, ord30, aov: ord30 ? rev30 / ord30 : 0, customers: seen.size, repeatCustomers: repeat })
   } catch (e) {
