@@ -74,7 +74,7 @@ export default function CatalogAdmin() {
   const set = <K extends keyof P>(k: K, v: P[K]) => setEdit(e => e && { ...e, [k]: v })
 
   return (
-    <div style={{ color: '#fff', maxWidth: 980 }}>
+    <div style={{ color: '#fff' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 22 }}>Products</h1>
