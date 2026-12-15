@@ -166,7 +166,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px;
           -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 85%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 85%)}
         .adm-main>*{position:relative;z-index:1}
-        .adm-main::after{content:"";position:fixed;left:250px;right:0;top:0;height:2px;pointer-events:none;z-index:2;background:linear-gradient(90deg,transparent,#C8FF00,transparent);opacity:.6;animation:adm-scan 6s linear infinite}
         .adm-side{background:linear-gradient(180deg,#101012,#0b0b0d);box-shadow:inset -1px 0 0 rgba(200,255,0,.08)}
         .adm-logo-icon{box-shadow:0 0 0 0 rgba(230,30,50,.6);animation:adm-pulse 2.6s ease-out infinite}
         .adm-nav a{position:relative;transition:background .18s,color .18s,transform .18s,padding .18s}
@@ -195,10 +194,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         .adm-main input:focus,.adm-main select:focus,.adm-main textarea:focus{outline:none;border-color:#C8FF00!important;box-shadow:0 0 0 3px rgba(200,255,0,.15),0 0 16px rgba(200,255,0,.15)}
         @keyframes adm-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
         @keyframes adm-sweep{to{left:130%}}
-        @keyframes adm-scan{0%{transform:translateY(-4px);opacity:0}8%{opacity:.6}92%{opacity:.6}100%{transform:translateY(100vh);opacity:0}}
         @keyframes adm-pulse{0%{box-shadow:0 0 0 0 rgba(230,30,50,.55)}70%{box-shadow:0 0 0 14px rgba(230,30,50,0)}100%{box-shadow:0 0 0 0 rgba(230,30,50,0)}}
-        @media(max-width:900px){.adm-main::after{left:0}}
-        @media(prefers-reduced-motion:reduce){.adm *,.adm *::before,.adm *::after{animation:none!important;transition:none!important}.adm-main::after{display:none}}
+        @media(prefers-reduced-motion:reduce){.adm *,.adm *::before,.adm *::after{animation:none!important;transition:none!important}}
         @media(max-width:900px){.adm{grid-template-columns:1fr}.adm-side{display:none}.adm-stats{grid-template-columns:repeat(2,1fr)}}
       `}</style>
       <div className="adm">
