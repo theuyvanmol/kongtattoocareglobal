@@ -87,6 +87,7 @@ export async function POST(req: NextRequest) {
       ...(bundleDiscounts
         ? { discounts: bundleDiscounts }
         : { allow_promotion_codes: true }),
+      phone_number_collection: { enabled: true },
       billing_address_collection: 'auto',
       metadata: {
         source: 'kong-next',

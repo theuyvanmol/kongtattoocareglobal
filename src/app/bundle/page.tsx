@@ -80,11 +80,6 @@ export default async function BundlePage() {
       availability: 'https://schema.org/InStock',
       url: 'https://www.kongtattoocareglobal.com/bundle',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      reviewCount: '247',
-    },
   }
 
   return (
