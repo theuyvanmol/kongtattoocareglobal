@@ -37,6 +37,30 @@ async function overpass(q: string): Promise<El[]> {
   throw new Error(last)
 }
 
+
+// ── Google Places (New) — used automatically when GOOGLE_PLACES_API_KEY is set in Vercel ──
+interface GPlace { id: string; displayName?: { text: string }; formattedAddress?: string; location?: { latitude: number; longitude: number }; nationalPhoneNumber?: string; websiteUri?: string; googleMapsUri?: string; rating?: number; userRatingCount?: number; businessStatus?: string }
+async function googleSearch(key: string, lat: number, lon: number, radiusKm: number, place: string): Promise<GPlace[]> {
+  const found = new Map<string, GPlace>()
+  const queries = [`tattoo studio in ${place}`, `tattoo shop near ${place}`]
+  for (const textQuery of queries) {
+    let pageToken = ''
+    for (let page = 0; page < 3; page++) {
+      const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
+        method: 'POST', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.nationalPhoneNumber,places.websiteUri,places.googleMapsUri,places.rating,places.userRatingCount,places.businessStatus,nextPageToken' },
+        body: JSON.stringify({ textQuery, includedType: 'tattoo_shop', strictTypeFiltering: false, regionCode: 'GB', pageSize: 20, ...(pageToken ? { pageToken } : {}), locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius: Math.min(radiusKm * 1000, 50000) } } }),
+      })
+      const j = await r.json()
+      if (!r.ok) throw new Error(j.error?.message || `Google Places ${r.status}`)
+      for (const p of (j.places || []) as GPlace[]) found.set(p.id, p)
+      if (!j.nextPageToken) break
+      pageToken = j.nextPageToken
+    }
+  }
+  return Array.from(found.values())
+}
+
 export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams
   const place = (sp.get('place') || 'Newcastle upon Tyne').trim()
@@ -53,6 +77,18 @@ export async function GET(req: Request) {
       lat = Number(geo[0].lat); lon = Number(geo[0].lon); cname = geo[0].display_name
     }
 
+    const gkey = process.env.GOOGLE_PLACES_API_KEY || ''
+    if (gkey && !tile) {
+      const gp = await googleSearch(gkey, lat, lon, radius, place)
+      const gs = gp.filter(p => p.location && p.businessStatus !== 'CLOSED_PERMANENTLY').map(p => ({
+        id: `g_${p.id}`, name: p.displayName?.text || 'Tattoo studio', lat: p.location!.latitude, lon: p.location!.longitude,
+        address: p.formattedAddress || '', phone: p.nationalPhoneNumber || '', email: '', website: p.websiteUri || '', instagram: '', hours: '',
+        mapsUrl: p.googleMapsUri || '', rating: p.rating || 0, reviews: p.userRatingCount || 0,
+        km: Math.round(hav(lat, lon, p.location!.latitude, p.location!.longitude) * 10) / 10,
+      })).filter(x => x.km <= radius * 1.3)
+      gs.sort((a, b) => a.km - b.km)
+      return NextResponse.json({ source: 'google', centre: { lat, lon, name: cname }, count: gs.length, studios: gs })
+    }
     const q = tile
       ? `[out:json][timeout:45];nwr["shop"="tattoo"](${tile.join(',')});out center tags;`
       : `[out:json][timeout:40];nwr["shop"="tattoo"](around:${Math.round(radius * 1000)},${lat},${lon});out center tags;`
@@ -69,7 +105,7 @@ export async function GET(req: Request) {
       }
     }).filter(Boolean) as { km: number; name: string }[]
     studios.sort((a, b) => a.km - b.km)
-    return NextResponse.json({ centre: { lat, lon, name: cname }, count: studios.length, studios })
+    return NextResponse.json({ source: 'osm', centre: { lat, lon, name: cname }, count: studios.length, studios })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 502 })
   }
