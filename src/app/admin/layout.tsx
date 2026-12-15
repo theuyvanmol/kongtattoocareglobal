@@ -195,7 +195,43 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         @keyframes adm-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
         @keyframes adm-sweep{to{left:130%}}
         @keyframes adm-pulse{0%{box-shadow:0 0 0 0 rgba(230,30,50,.55)}70%{box-shadow:0 0 0 14px rgba(230,30,50,0)}100%{box-shadow:0 0 0 0 rgba(230,30,50,0)}}
-        @media(prefers-reduced-motion:reduce){.adm *,.adm *::before,.adm *::after{animation:none!important;transition:none!important}}
+        @media(prefers-reduced-motion:reduce){.adm::before,.adm *,.adm *::before,.adm *::after{animation:none!important;transition:none!important}}
+
+        /* ── Liquid glass layer: frosted panels, lifted rounded edges, lit rims ── */
+        .adm{background:#07070a;--glass:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));--rim:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),inset 1px 0 0 rgba(255,255,255,.07),inset -1px 0 0 rgba(255,255,255,.07);--lift:0 18px 40px -12px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.35)}
+        .adm::before{content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;background:
+          radial-gradient(38vw 38vw at 12% 18%,rgba(230,30,50,.34),transparent 62%),
+          radial-gradient(34vw 34vw at 88% 12%,rgba(200,255,0,.20),transparent 62%),
+          radial-gradient(40vw 40vw at 70% 95%,rgba(70,110,255,.26),transparent 62%),
+          radial-gradient(30vw 30vw at 20% 90%,rgba(160,60,255,.20),transparent 62%);filter:blur(30px);animation:adm-aurora 28s ease-in-out infinite alternate}
+        .adm-side,.adm-main{position:relative;z-index:1}
+        .adm-main::before{opacity:.55}
+        .adm-side{margin:14px 0 14px 14px;height:calc(100vh - 28px);top:14px;border-radius:26px;border:1px solid rgba(255,255,255,.14);background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:var(--rim),var(--lift);overflow:hidden}
+        .adm-logo,.adm-user{border-color:rgba(255,255,255,.08)}
+        .adm-logo-icon{border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(230,30,50,.45)}
+        .adm-nav a{border-radius:14px}
+        .adm-nav a:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+        .adm-nav a.active{background:linear-gradient(145deg,rgba(255,70,90,.95),rgba(200,20,45,.75));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px rgba(230,30,50,.35)}
+        .adm-stat,.adm-card,.adm-table-wrap,.adm-enq-item{border-radius:24px!important;border:1px solid rgba(255,255,255,.13)!important;background:var(--glass)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--rim),var(--lift)}
+        .adm-stat:hover,.adm-card:hover{border-color:rgba(255,255,255,.28)!important;box-shadow:var(--rim),0 24px 50px -14px rgba(0,0,0,.7),0 0 30px rgba(200,255,0,.10)}
+        .adm-stat.red{box-shadow:var(--rim),var(--lift),0 0 26px rgba(230,30,50,.14)}
+        .adm-stat.lime{box-shadow:var(--rim),var(--lift),0 0 26px rgba(200,255,0,.12)}
+        .adm-head{border-bottom-color:rgba(255,255,255,.10)}
+        .adm-modal{border-radius:28px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(145deg,rgba(40,40,48,.78),rgba(18,18,22,.82));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:var(--rim),0 40px 90px rgba(0,0,0,.7)}
+        .adm-modal-bg{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+        .adm-main div[style*="rgb(17, 17, 17)"],.adm-main div[style*="rgb(14, 14, 14)"]{border-radius:22px!important;border:1px solid rgba(255,255,255,.13)!important;background:var(--glass)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--rim),var(--lift)}
+        .adm-main input,.adm-main select,.adm-main textarea{border-radius:14px!important;border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.06)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);color:#fff}
+        .adm-main input::placeholder,.adm-main textarea::placeholder{color:rgba(255,255,255,.35)}
+        .adm-main button,.adm-main a[style*="border"]{border-radius:999px!important}
+        .adm-main button[style*="rgb(200, 255, 0)"]{background:linear-gradient(180deg,#e2ff5c,#b6e600)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 20px rgba(200,255,0,.28)}
+        .adm-main button[style*="transparent"]{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+        .adm-table-wrap table th{background:rgba(255,255,255,.04)}
+        table tbody tr:hover{background:rgba(255,255,255,.06)}
+        .adm-main .leaflet-container{border-radius:22px}
+        @keyframes adm-aurora{0%{transform:translate3d(-2%,-1%,0) scale(1)}100%{transform:translate3d(3%,2%,0) scale(1.08)}}
+        @media(min-width:1200px){.adm-side{height:calc((100vh - 28px)/1.08);top:calc(14px/1.08);margin:calc(14px/1.08) 0 0 calc(14px/1.08)}}
+        @media(min-width:1700px){.adm-side{height:calc((100vh - 28px)/1.15);top:calc(14px/1.15);margin:calc(14px/1.15) 0 0 calc(14px/1.15)}}
+        @media(max-width:900px){.adm-side{margin:0;height:auto;border-radius:0}}
         @media(max-width:900px){.adm{grid-template-columns:1fr}.adm-side{display:none}.adm-stats{grid-template-columns:repeat(2,1fr)}}
       `}</style>
       <div className="adm">
