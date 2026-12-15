@@ -47,7 +47,7 @@ export default function GaPanel() {
         if (d.error) setErr(d.error); else { setErr(''); setData(d) }
       }).catch(e => !off && setErr(String(e)))
     load()
-    const t = setInterval(load, 30000)
+    const t = setInterval(() => { if (!document.hidden) load() }, 300000)
     return () => { off = true; clearInterval(t) }
   }, [days])
 

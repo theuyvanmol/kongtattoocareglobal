@@ -20,7 +20,7 @@ export default function LiveMap() {
       if (d.error) setErr(d.error); else { setErr(''); setData(d) }
     }).catch(e => !off && setErr(String(e)))
     load()
-    const t = setInterval(load, 15000)
+    const t = setInterval(() => { if (!document.hidden) load() }, 60000)
     return () => { off = true; clearInterval(t) }
   }, [])
 
