@@ -1,4 +1,4 @@
-import { getProducts } from '@/lib/shopify'
+import { getProducts } from '@/lib/catalog'
 import CheckoutClient from './CheckoutClient'
 
 export const revalidate = 60

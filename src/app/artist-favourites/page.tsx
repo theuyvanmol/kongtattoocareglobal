@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
-import { getProducts } from '@/lib/shopify'
+import { getProducts } from '@/lib/catalog'
 import { fixLinks, SITE_URL } from '@/lib/zs'
 import { PAGE_artistFavourites, PAGE_META } from '@/lib/zs-html'
 import type { ShopifyProduct } from '@/lib/types'

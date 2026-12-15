@@ -17,16 +17,14 @@ const ghost: React.CSSProperties = { ...btn, background: 'transparent', color: '
 
 export default function CatalogAdmin() {
   const [list, setList] = useState<P[]>([])
-  const [source, setSource] = useState('')
   const [edit, setEdit] = useState<P | null>(null)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  const [imp, setImp] = useState<{ handle: string; title: string; done: boolean }[] | null>(null)
 
   async function load() {
     const r = await fetch('/api/admin/catalog'); const j = await r.json()
     if (!r.ok) { setMsg(j.error || 'Could not load products'); return }
-    setList(j.products); setSource(j.source)
+    setList(j.products)
   }
   useEffect(() => { load() }, [])
 
@@ -54,23 +52,6 @@ export default function CatalogAdmin() {
     }
     setEdit(e => e && { ...e, images: [...e.images, ...urls] }); setBusy(false)
   }
-  async function loadImport() {
-    const r = await fetch('/api/admin/catalog/import'); const j = await r.json()
-    if (!r.ok) { setMsg(j.error || 'Could not read the Shopify catalogue'); return }
-    setImp(j.products)
-  }
-  async function runImport() {
-    if (!imp) return
-    setBusy(true); setMsg('')
-    for (const p of imp.filter(x => !x.done)) {
-      setMsg(`Copying ${p.title}…`)
-      const r = await fetch('/api/admin/catalog/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ handle: p.handle }) })
-      const j = await r.json()
-      if (!r.ok) { setMsg(`${p.title}: ${j.error}`); setBusy(false); return }
-      setImp(cur => cur && cur.map(x => x.handle === p.handle ? { ...x, done: true } : x))
-    }
-    setMsg('All products copied to Stripe'); setBusy(false); load()
-  }
   const set = <K extends keyof P>(k: K, v: P[K]) => setEdit(e => e && { ...e, [k]: v })
 
   return (
@@ -79,27 +60,14 @@ export default function CatalogAdmin() {
         <div>
           <h1 style={{ margin: 0, fontSize: 22 }}>Products</h1>
           <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
-            Saved to Stripe. The shop is currently reading from <b style={{ color: source === 'stripe' ? '#C8FF00' : '#ffb020' }}>{source === 'stripe' ? 'Stripe' : 'Shopify (switch pending)'}</b>.
+            Products are stored in Stripe. Changes appear on the shop within about a minute.
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button style={ghost} onClick={loadImport}>Copy from Shopify</button>
           <button style={btn} onClick={() => setEdit({ ...blank })}>+ New product</button>
         </div>
       </div>
       {msg && <div style={{ ...box, marginTop: 12, fontSize: 13 }}>{msg}</div>}
-
-      {imp && (
-        <div style={{ ...box, marginTop: 12 }}>
-          <div style={{ fontWeight: 700, marginBottom: 8 }}>Copy products from Shopify into Stripe</div>
-          <div style={{ fontSize: 12, color: '#888', marginBottom: 10 }}>Copies name, price, description, tags and photos (photos are saved to KONG storage). Products already in Stripe are skipped, so this is safe to run twice.</div>
-          {imp.map(p => <div key={p.handle} style={{ fontSize: 13, padding: '3px 0' }}>{p.done ? '✓' : '•'} {p.title}</div>)}
-          <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
-            <button style={btn} disabled={busy || imp.every(p => p.done)} onClick={runImport}>{imp.every(p => p.done) ? 'All copied' : busy ? 'Copying…' : 'Copy now'}</button>
-            <button style={ghost} onClick={() => setImp(null)}>Close</button>
-          </div>
-        </div>
-      )}
 
       {edit ? (
         <div style={{ ...box, marginTop: 14 }}>
@@ -147,7 +115,7 @@ export default function CatalogAdmin() {
         </div>
       ) : (
         <div style={{ marginTop: 14, display: 'grid', gap: 8 }}>
-          {list.length === 0 && <div style={{ ...box, color: '#888', fontSize: 13 }}>No products in Stripe yet. Use “Copy from Shopify” to bring them across.</div>}
+          {list.length === 0 && <div style={{ ...box, color: '#888', fontSize: 13 }}>No products yet. Click “New product” to add one.</div>}
           {list.map(p => (
             <div key={p.id} style={{ ...box, display: 'flex', gap: 12, alignItems: 'center', opacity: p.active ? 1 : 0.5 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

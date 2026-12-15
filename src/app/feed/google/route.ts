@@ -1,5 +1,5 @@
 import { SITE_URL, zsForTitle } from '@/lib/zs'
-import { getProducts } from '@/lib/shopify'
+import { getProducts } from '@/lib/catalog'
 
 export const dynamic = 'force-dynamic' // built on request, cached 30 min at the edge
 export const runtime = 'nodejs'
