@@ -1,3 +1,4 @@
+import { SITE_URL, zsForTitle } from '@/lib/zs'
 import { getProducts } from '@/lib/shopify'
 
 export const dynamic = 'force-dynamic' // built on request, cached 30 min at the edge
@@ -16,7 +17,8 @@ export async function GET() {
   const products = await getProducts(100)
   const items: string[] = []
   for (const p of products) {
-    const imgs = p.images.edges.map(e => e.node.url)
+    const z = zsForTitle(p.title)
+    const imgs = z ? z.images.map(i => `${SITE_URL}${i}`) : p.images.edges.map(e => e.node.url)
     if (!imgs.length) continue
     if (EXCLUDE.test(`${p.title} ${p.description} ${p.tags.join(' ')}`)) continue
     const desc = (p.description || p.title).replace(/\s+/g, ' ').trim().slice(0, 4900)
