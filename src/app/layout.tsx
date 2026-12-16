@@ -55,6 +55,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="geo.placename" content="United Kingdom" />
         {/* Favicons */}
         <link rel="manifest" href="/site.webmanifest" />
+        {/* Keep the owner's own visits (admin area, and any browser that has opened it) out of Google Analytics */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=location.pathname;if(p.indexOf('/admin')===0){localStorage.setItem('kong_internal','1')}if(localStorage.getItem('kong_internal')==='1'){window['ga-disable-${GA_ID}']=true;window.__kongInternal=true}}catch(e){}})();`,
+          }}
+        />
       </head>
       <body className={`${barlow.variable} ${barlowCondensed.variable}`}>
         <Tracker />
