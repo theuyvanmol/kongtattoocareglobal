@@ -19,6 +19,7 @@ function getVisitorId(): string {
 }
 
 function send(p: string, beat = false) {
+  if ((window as unknown as { __kongInternal?: boolean }).__kongInternal || p.startsWith('/admin')) return
   const v = getVisitorId()
   const r = document.referrer || undefined
   const payload = JSON.stringify({ v, p, r, beat })
