@@ -27,7 +27,9 @@ export interface BlogPost {
 
 export const BLOG_AUTHOR = 'KONG Tattoo Care UK'
 
-export const BLOG_POSTS: BlogPost[] = [
+import { UK_POSTS } from './blog-posts-uk'
+
+const BASE_POSTS: BlogPost[] = [
   {
     slug: 'complete-tattoo-aftercare-guide',
     title: 'Tattoo Aftercare: The Complete UK Guide to Healing',
@@ -231,6 +233,8 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
 ]
+
+export const BLOG_POSTS: BlogPost[] = [...BASE_POSTS, ...UK_POSTS]
 
 export function getPost(slug: string): BlogPost | undefined {
   return BLOG_POSTS.find((p) => p.slug === slug)
