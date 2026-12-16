@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getProducts } from '@/lib/catalog'
+import { BLOG_POSTS } from '@/lib/blog-posts'
+import { CITIES } from '@/lib/uk-cities'
 
 const BASE = 'https://www.kongtattoocareglobal.com'
 
@@ -20,10 +22,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/blog`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE}/kong-kingdom`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE}/login`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
-    // Blog posts
-    { url: `${BASE}/blog/complete-tattoo-aftercare-guide`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.75 },
-    { url: `${BASE}/blog/spf-for-tattoos`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.65 },
-    { url: `${BASE}/blog/why-numb-cream-works`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.65 },
+    { url: `${BASE}/guides`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${BASE}/tools/tattoo-cost-calculator`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${BASE}/tools/tattoo-healing-tracker`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.75 },
+    ...CITIES.map((c) => ({ url: `${BASE}/tattoo-studios/${c.slug}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...BLOG_POSTS.map((p) => ({ url: `${BASE}/blog/${p.slug}`, lastModified: new Date(p.date), changeFrequency: 'monthly' as const, priority: 0.75 })),
   ]
 
   let productPages: MetadataRoute.Sitemap = []

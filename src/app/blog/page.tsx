@@ -6,8 +6,8 @@ import Footer from '@/components/Footer'
 import { BLOG_POSTS } from '@/lib/blog-posts'
 import { SITE_URL } from '@/lib/zs'
 
-const title = 'Tattoo Aftercare Journal: UK Guides and Advice'
-const description = 'Tattoo aftercare guides for the UK: healing day by day, numbing cream advice and sun protection for healed ink, from KONG Tattoo Care.'
+const title = 'UK Tattoo Guides and Aftercare Advice | KONG Journal'
+const description = 'UK tattoo guides: costs, first tattoo advice, pain, laws, choosing an artist, healing stages and aftercare, from KONG Tattoo Care.'
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -31,8 +31,8 @@ export default function BlogIndex() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
         <section className="section">
           <span className="eyebrow">The KONG Journal</span>
-          <h1>Tattoo aftercare guides.</h1>
-          <p className="lead">Straight answers on healing, numbing and sun protection, written for tattooed skin in the UK.</p>
+          <h1>Tattoo guides and aftercare.</h1>
+          <p className="lead">Straight answers on getting, healing and caring for tattoos, written for the UK. See all <Link className="under" href="/guides">guides and tools</Link>.</p>
           <div className="blog-grid">
             {BLOG_POSTS.map((p, i) => (
               <Link key={p.slug} href={`/blog/${p.slug}`} className="blog-card">

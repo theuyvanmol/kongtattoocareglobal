@@ -43,7 +43,11 @@ export default function Footer() {
             <Link href="/caught-on-camera">Caught on camera</Link>
             <Link href="/archive">KONG archive</Link>
             <Link href="/artists">KONG artists</Link>
+            <Link href="/guides">UK tattoo guides</Link>
             <Link href="/blog">Journal</Link>
+            <Link href="/tools/tattoo-cost-calculator">Tattoo cost calculator</Link>
+            <Link href="/tools/tattoo-healing-tracker">Healing tracker</Link>
+            <Link href="/tattoo-studios/newcastle">Studios by city</Link>
             <Link href="/about">About</Link>
           </nav>
           <nav aria-label="Account"><h3>Account</h3>
