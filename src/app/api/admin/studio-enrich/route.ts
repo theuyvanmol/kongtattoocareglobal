@@ -32,8 +32,8 @@ async function getPage(url: string): Promise<string> {
 const BAD_EMAIL = /(\.(png|jpe?g|gif|webp|svg|css|js)$|^(noreply|no-reply|donotreply|sentry|wix|example|user|your)|@(sentry|example|wixpress|domain)\.)/i
 function emailsFrom(html: string): string[] {
   const found = new Set<string>()
-  for (const m of html.matchAll(/mailto:([^"'?\s>]+)/gi)) found.add(decodeURIComponent(m[1]).trim().toLowerCase())
-  for (const m of html.matchAll(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)) found.add(m[0].toLowerCase())
+  Array.from(html.matchAll(/mailto:([^"'?\s>]+)/gi)).forEach(m => { try { found.add(decodeURIComponent(m[1]).trim().toLowerCase()) } catch { /* ignore */ } })
+  Array.from(html.matchAll(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)).forEach(m => found.add(m[0].toLowerCase()))
   return Array.from(found).filter(e => !BAD_EMAIL.test(e)).slice(0, 5)
 }
 
