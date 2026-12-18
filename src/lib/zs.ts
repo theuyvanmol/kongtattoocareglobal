@@ -26,7 +26,7 @@ export const ZS_TONES: Record<string, string> = {
 // Words that must ALL appear in the Shopify product title (lowercase) to match a redesign product.
 const MATCH: Record<string, string[]> = {
   'glow-foam-cleanser-185ml': ['foam', 'cleanser'],
-  'numb-rapid-cream-15g': ['rapid', '15'],
+  'numb-rapid-cream-15g': ['rapid', '5%'],
   'defend-hydrating-suncream-50g': ['suncream'],
   'renew-relief-cream-30g': ['relief'],
   'glow-tattoo-balm-50g': ['balm', '50'],

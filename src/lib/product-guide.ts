@@ -110,14 +110,14 @@ export const GUIDES: Record<string, ProductGuide> = {
   },
 }
 
-const RAPID_30: ProductGuide = { ...GUIDES['numb-rapid-cream-15g'], when: ['Before a larger piece or a longer session, once your artist has agreed.', 'When you may need more than one application.', 'Follow the timings on the pack.'] }
+const RAPID_8: ProductGuide = { ...GUIDES['numb-rapid-cream-15g'], when: ['Before a session, once your artist has agreed, if you want the stronger 8% option.', 'Apply 45 minutes before under cling film, as directed.', 'Follow the timings on the pack.'] }
 const NUMB_SPRAY: ProductGuide = { stage: 'before', when: ['Before a short session or a touch-up, once your artist has agreed.', 'When you want a quick-to-apply option.', 'Follow the timings on the pack.'], why: NUMB_WHY, skip: 'Not for use on broken skin. Skip it if your artist asks you not to use one.', faq: NUMB_FAQ }
 
 export function guideForTitle(title: string): ProductGuide | null {
   const z = zsForTitle(title)
   if (z && GUIDES[z.slug]) return GUIDES[z.slug]
   const t = title.toLowerCase()
-  if (t.includes('rapid')) return RAPID_30
+  if (t.includes('rapid') && t.includes('8%')) return RAPID_8
   if (t.includes('numb')) return NUMB_SPRAY
   return null
 }
