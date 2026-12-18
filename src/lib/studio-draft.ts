@@ -26,6 +26,13 @@ export function cityFromAddress(address = ''): string {
   return nonPost.length ? nonPost[nonPost.length - 1] : ''
 }
 
+const SKIP = new Set(['2027-03-26', '2027-03-29', '2027-05-03', '2027-05-31', '2027-08-30', '2026-12-28'])
+function blocked(d: Date): boolean {
+  const iso = d.toISOString().slice(0, 10)
+  const md = iso.slice(5)
+  return SKIP.has(iso) || md >= '12-24' || md <= '01-02' || md === '12-25' || md === '12-26'
+}
+
 /** Three weekday slots starting 3 working days from now (UK time), for "reply with a time that suits". */
 export function proposeSlots(now = new Date()): string[] {
   const out: string[] = []
@@ -34,7 +41,7 @@ export function proposeSlots(now = new Date()): string[] {
   while (out.length < 3) {
     d.setDate(d.getDate() + 1)
     const wd = d.getDay()
-    if (wd === 0 || wd === 6) continue
+    if (wd === 0 || wd === 6 || blocked(d)) continue
     worked++
     if (worked < 3) continue
     const label = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })
