@@ -15,6 +15,7 @@ const NAV: [string, string, string?][] = [
   ['/admin/artists', 'KONG Artists & Stock'],
   ['/admin/studios', 'Studios & Stock'],
   ['/admin/studio-finder', 'Studio Finder'],
+  ['/admin/studio-outreach', 'Studio Outreach'],
   ['---', 'COMMS'],
   ['/admin/enquiries', 'Enquiries'],
   ['/admin/email', 'Email Campaigns'],
