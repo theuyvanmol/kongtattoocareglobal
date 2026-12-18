@@ -190,3 +190,6 @@ html.zs-motion .zs .tile .photo,html.zs-motion .zs .amb-photo,html.zs-motion .zs
 .zs .f-base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:22px;color:var(--muted);font-size:13px}
 .zs .f-base a:hover{color:var(--accent)}
 @media(max-width:850px){.zs .f-grid{grid-template-columns:1fr 1fr}.zs .f-brand{grid-column:1/-1}.zs .nl{padding:36px 0}}
+.zs .f-policies{display:flex;gap:16px;flex-wrap:wrap}
+.zs .f-policies a:hover{color:var(--accent)}
+.zs .post-note{margin-top:32px;color:var(--muted);font-size:14px}

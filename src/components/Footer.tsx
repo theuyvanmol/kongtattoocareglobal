@@ -55,11 +55,17 @@ export default function Footer() {
             <Link href="/login?mode=signup">Create account</Link>
             <Link href="/account">My account</Link>
             <Link href="/kong-kingdom">Kingdom</Link>
-            <a href="mailto:care@kongtattoocare.com">Contact</a>
+            <Link href="/contact">Contact</Link>
           </nav>
         </div>
         <div className="f-base">
           <small>© 2026 KONG Tattoo Care UK</small>
+          <nav aria-label="Policies" className="f-policies">
+            <Link href="/shipping-policy">Delivery</Link>
+            <Link href="/returns-policy">Returns</Link>
+            <Link href="/privacy-policy">Privacy</Link>
+            <Link href="/terms-of-service">Terms</Link>
+          </nav>
           <Link href="/admin-login" rel="nofollow">Team login</Link>
         </div>
       </footer>
