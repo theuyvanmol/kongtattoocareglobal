@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/zs'
 const title = 'Contact KONG Tattoo Care UK'
 export const metadata: Metadata = {
   title: { absolute: `${title} | Customer Care` },
-  description: 'Contact KONG Tattoo Care UK about orders, delivery, returns, wholesale or studio partnerships. Email info@kongtattoocare.com.',
+  description: 'Contact KONG Tattoo Care UK about orders, delivery, returns, wholesale or studio partnerships. Email info@kongtattoocareuk.com.',
   alternates: { canonical: `${SITE_URL}/contact` },
 }
 
