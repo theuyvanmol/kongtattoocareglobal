@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     if (origin && !origin.includes(host)) return NextResponse.json({ ok: false })
 
     const body = await req.json()
-    const { v, p, r, beat } = body
+    const { v, p, r, beat, u } = body
 
     if (!v || !p) return NextResponse.json({ ok: false })
 
@@ -31,8 +31,11 @@ export async function POST(req: NextRequest) {
     const lon = lonStr ? parseFloat(lonStr) : undefined
 
     const mobile = /mobile|android|iphone|ipad|ipod/i.test(ua)
+    const device = /ipad|tablet/i.test(ua) ? 'tablet' : mobile ? 'mobile' : 'desktop'
+    const browser = /edg\//i.test(ua) ? 'Edge' : /opr\/|opera/i.test(ua) ? 'Opera' : /samsungbrowser/i.test(ua) ? 'Samsung Internet' : /firefox|fxios/i.test(ua) ? 'Firefox' : /chrome|crios/i.test(ua) ? 'Chrome' : /safari/i.test(ua) ? 'Safari' : 'Other'
+    const os = /iphone|ipad|ipod/i.test(ua) ? 'iOS' : /android/i.test(ua) ? 'Android' : /windows/i.test(ua) ? 'Windows' : /mac os|macintosh/i.test(ua) ? 'macOS' : /linux|cros/i.test(ua) ? 'Linux' : 'Other'
 
-    await trackHit({ v, p, r, cc, city, lat, lon, mobile, beat: beat === true })
+    await trackHit({ v, p, r, cc, city: city ? decodeURIComponent(city) : undefined, lat, lon, mobile, device, browser, os, utm: typeof u === 'string' ? u.slice(0, 40) : undefined, beat: beat === true })
 
     return NextResponse.json({ ok: true })
   } catch {
