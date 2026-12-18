@@ -3,6 +3,7 @@ import InsightsPanel from '@/components/InsightsPanel'
 import { useEffect, useState } from 'react'
 import LiveMap from '@/components/LiveMap'
 import GaPanel from '@/components/GaPanel'
+import VisitsMini from '@/components/VisitsMini'
 
 interface StripeCharge {
   id: string
@@ -124,6 +125,8 @@ export default function AdminDashboard() {
             <small>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</small>
           </div>
         </div>
+
+        <VisitsMini />
 
         {error && <div className="adm-error">{error}</div>}
 
