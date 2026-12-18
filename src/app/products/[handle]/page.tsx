@@ -154,11 +154,34 @@ export default async function ProductPage({ params }: { params: { handle: string
               )}
               <ZsAddToCart product={p} variants={variants} />
               <p className="spec-good"><strong>Good for:</strong> {content.goodFor}</p>
-              <details className="product-notes">
-                <summary>Delivery and product details</summary>
-                <p>Free UK delivery on orders over £50. Artist-developed and dermatologist-tested.</p>
-                {desc && <p style={{ whiteSpace: 'pre-line' }}>{desc}</p>}
-              </details>
+              {guide && (
+                <ul className="pg-chips">
+                  {guide.why.slice(0, 3).map((t) => (
+                    <li key={t}>{t.length > 60 ? `${t.slice(0, t.lastIndexOf(' ', 58))}...` : t}</li>
+                  ))}
+                </ul>
+              )}
+              <div className="pg-acc">
+                <details open>
+                  <summary>How to use</summary>
+                  <ol>{content.howTo.map((t) => <li key={t}>{t}</li>)}</ol>
+                </details>
+                {guide && (
+                  <details>
+                    <summary>When to use</summary>
+                    <ul>{guide.when.map((t) => <li key={t}>{t}</li>)}</ul>
+                  </details>
+                )}
+                <details>
+                  <summary>Delivery and returns</summary>
+                  <p>Free UK delivery on orders over £50. Dispatched within 1 working day. 30-day returns on unopened items. <Link className="under" href="/shipping-policy">Delivery</Link> · <Link className="under" href="/returns-policy">Returns</Link></p>
+                </details>
+                <details>
+                  <summary>Product details</summary>
+                  <p>Artist-developed and dermatologist-tested.</p>
+                  {desc && <p style={{ whiteSpace: 'pre-line' }}>{desc}</p>}
+                </details>
+              </div>
             </div>
           </div>
         </section>
