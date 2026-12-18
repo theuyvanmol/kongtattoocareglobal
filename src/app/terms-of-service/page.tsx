@@ -17,7 +17,7 @@ export default function Page() {
       path="/terms-of-service"
       intro="These terms apply when you buy from kongtattoocareglobal.com. By placing an order you agree to them."
       sections={[
-        { h: 'About us', p: ['This website is operated by KONG Tattoo Care UK. You can contact us at info@kongtattoocareuk.com.'] },
+        { h: 'About us', p: ['This website is operated by KONG Tattoo Care Europe Limited, trading as KONG Tattoo Care UK, company number 17172711, registered in England and Wales. Registered office: Unit 3 Redburn House, Redburn Road, Newcastle upon Tyne, NE5 1NB. You can contact us at info@kongtattoocareuk.com.'] },
         { h: 'Orders', p: ['When you place an order we send an email confirming we have received it. A contract is formed when we dispatch your items. We may decline an order, for example if an item is out of stock or the price was shown incorrectly. If we do, we refund anything you have paid.'] },
         { h: 'Prices and payment', p: ['All prices are in pounds sterling (GBP) and include VAT where it applies. Delivery costs are shown at checkout before you pay. Payment is taken securely by Stripe when you place your order. Discount codes and bundle offers are applied at checkout and cannot be combined unless stated.'] },
         { h: 'Delivery', p: ['See our delivery information page for prices, timings and where we deliver.'] },
