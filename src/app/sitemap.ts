@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/blog`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE}/kong-kingdom`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE}/login`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
+    ...['contact','shipping-policy','returns-policy','privacy-policy','terms-of-service'].map((x) => ({ url: `${BASE}/${x}`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.4 })),
     { url: `${BASE}/guides`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.85 },
     { url: `${BASE}/tools/tattoo-cost-calculator`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.75 },
     { url: `${BASE}/tools/tattoo-healing-tracker`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.75 },
