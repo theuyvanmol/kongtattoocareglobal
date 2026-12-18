@@ -22,7 +22,9 @@ function send(p: string, beat = false) {
   if ((window as unknown as { __kongInternal?: boolean }).__kongInternal || p.startsWith('/admin')) return
   const v = getVisitorId()
   const r = document.referrer || undefined
-  const payload = JSON.stringify({ v, p, r, beat })
+  let u: string | undefined
+  try { const q = new URLSearchParams(location.search); u = q.get('utm_source') || (q.get('gclid') ? 'google-ads' : undefined) || undefined } catch { /* ignore */ }
+  const payload = JSON.stringify({ v, p, r, beat, u })
   // Use fetch with keepalive — more reliable than sendBeacon for JSON
   fetch('/api/t', {
     method: 'POST',

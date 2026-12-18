@@ -17,6 +17,23 @@ export interface HitPayload {
   lat?: number
   lon?: number
   city?: string
+  device?: string   // mobile | tablet | desktop
+  browser?: string
+  os?: string
+  utm?: string      // utm_source / gclid hint
+}
+
+export function classifySource(ref?: string, utm?: string): { source: string; medium: string } {
+  const u = (utm || '').toLowerCase()
+  if (u === 'google-ads') return { source: 'Google Ads', medium: 'Paid' }
+  if (u) return { source: u, medium: 'Campaign' }
+  if (!ref) return { source: 'Direct', medium: 'Direct' }
+  let host = ''
+  try { host = new URL(ref).hostname.replace(/^www\./, '').toLowerCase() } catch { return { source: 'Direct', medium: 'Direct' } }
+  if (host.includes('kongtattoocare')) return { source: 'Direct', medium: 'Direct' }
+  if (/(^|\.)(google|bing|duckduckgo|yahoo|ecosia|brave|yandex|baidu)\./.test(host) || host === 'search.brave.com') return { source: host.split('.').slice(-2, -1)[0].replace(/^./, c => c.toUpperCase()), medium: 'Search' }
+  if (/instagram|facebook|fb\.com|tiktok|pinterest|twitter|t\.co|x\.com|youtube|reddit|linkedin|snapchat|threads/.test(host)) return { source: host, medium: 'Social' }
+  return { source: host, medium: 'Referral' }
 }
 
 export async function trackHit(h: HitPayload) {
@@ -39,6 +56,10 @@ export async function trackHit(h: HitPayload) {
     // Set expiry on live key
     ['EXPIRE', liveKey, LIVE_TTL * 2],
   ]
+
+  if (h.beat) {
+    cmds.push(['ZADD', 'kg:visits', ts, h.v], ['HSET', `kg:v:${h.v}`, 'last', ts])
+  }
 
   if (!h.beat) {
     cmds.push(
@@ -71,6 +92,24 @@ export async function trackHit(h: HitPayload) {
           ['EXPIRE', refKey, DAY * 90],
         )
       } catch { /* ignore bad URLs */ }
+    }
+
+    // Per-visit log for the Last Visits page
+    {
+      const vk = `kg:v:${h.v}`
+      const src = classifySource(h.r, h.utm)
+      let refHost = ''
+      try { if (h.r) refHost = new URL(h.r).hostname.replace(/^www\./, '') } catch { /* ignore */ }
+      cmds.push(
+        ['HSETNX', vk, 'first', ts], ['HSETNX', vk, 'landing', h.p], ['HSETNX', vk, 'ref', refHost],
+        ['HSETNX', vk, 'source', src.source], ['HSETNX', vk, 'medium', src.medium],
+        ['HSETNX', vk, 'cc', h.cc || ''], ['HSETNX', vk, 'city', h.city || ''],
+        ['HSETNX', vk, 'device', h.device || (h.mobile ? 'mobile' : 'desktop')], ['HSETNX', vk, 'browser', h.browser || ''], ['HSETNX', vk, 'os', h.os || ''],
+        ['HINCRBY', vk, 'pv', 1], ['HSET', vk, 'last', ts, 'lastpath', h.p],
+        ['EXPIRE', vk, DAY * 30],
+        ['RPUSH', `kg:vp:${h.v}`, `${ts}|${h.p}`], ['LTRIM', `kg:vp:${h.v}`, -30, -1], ['EXPIRE', `kg:vp:${h.v}`, DAY * 30],
+        ['ZADD', 'kg:visits', ts, h.v], ['ZREMRANGEBYRANK', 'kg:visits', 0, -801], ['EXPIRE', 'kg:visits', DAY * 31],
+      )
     }
 
     // Store geo point for live map (if coords available)
