@@ -3,7 +3,7 @@ import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import { SITE_URL } from '@/lib/zs'
 
-export const CONTACT_EMAIL = 'care@kongtattoocare.com'
+export const CONTACT_EMAIL = 'info@kongtattoocare.com'
 export const UPDATED = '18 December 2026'
 
 export interface LegalSection { h: string; p?: string[]; list?: string[] }
