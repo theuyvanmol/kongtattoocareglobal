@@ -23,9 +23,9 @@ const C: Record<string, ProductContent> = {
   },
   'numb-rapid-cream-15g': {
     seoTitle: 'Rapid Numbing Cream 15g for Tattoos UK',
-    seoDescription: 'KONG Numb8 Rapid Cream 15g, a topical numbing cream for tattoo sessions. Ask your artist first. Free UK delivery over £50.',
+    seoDescription: 'KONG Numb Rapid Cream 15g, a topical numbing cream for tattoo sessions. Ask your artist first. Free UK delivery over £50.',
     about: [
-      'KONG Numb8 Rapid Cream is a topical numbing cream in a 15 g tube, made for use before a tattoo session.',
+      'KONG Numb Rapid Cream is a topical numbing cream in a 15 g tube, made for use before a tattoo session.',
       'It is designed to reduce sensation in the surface of the skin. Effects vary from person to person, and you should check with your tattoo artist before using any numbing product.',
     ],
     howTo: ['Ask your tattoo artist whether they are happy for you to use a numbing cream.', 'Wash and dry the area.', 'Apply as directed on the pack and keep to the timings given.', 'Do not use on broken skin.', PACK],
@@ -141,13 +141,13 @@ const GENERIC: ProductContent = {
   goodFor: 'Tattoo care.',
 }
 
-const RAPID_30: ProductContent = {
+const RAPID_8: ProductContent = {
   ...C['numb-rapid-cream-15g'],
-  seoTitle: 'Rapid Numbing Cream 30g for Tattoos UK',
-  seoDescription: 'KONG Numb8 Rapid Cream 30g, a larger tube of topical numbing cream for tattoo sessions. Free UK delivery over £50.',
+  seoTitle: 'Numb Rapid Cream 15g 8%: Stronger Tattoo Numbing Cream UK',
+  seoDescription: 'KONG Numb Rapid Cream 15g 8%, a stronger-strength topical numbing cream for tattoo sessions. Ask your artist first. Free UK delivery over £50.',
   about: [
-    'KONG Numb8 Rapid Cream in the larger 30 g tube, made for use before a tattoo session.',
-    'The bigger tube suits larger pieces or more than one session. Check with your tattoo artist before using any numbing product.',
+    'KONG Numb Rapid Cream 15g 8% is a stronger-strength topical numbing cream in a discreet 15 g tube, made for use before a tattoo session.',
+    'The 5% version suits most sessions. The 8% is for people who want the stronger option. Effects vary from person to person, and you should check with your tattoo artist before using any numbing product.',
   ],
 }
 
@@ -166,7 +166,7 @@ export function contentForTitle(title: string): ProductContent {
   const z = zsForTitle(title)
   if (z && C[z.slug]) return C[z.slug]
   const t = title.toLowerCase()
-  if (t.includes('rapid')) return RAPID_30
+  if (t.includes('rapid') && t.includes('8%')) return RAPID_8
   if (t.includes('instant spray') || t.includes('numb')) return NUMB_SPRAY
   return { ...GENERIC, seoTitle: `${title} | Tattoo Care UK`, seoDescription: `KONG ${title} for tattooed skin. Free UK delivery over £50.` }
 }
