@@ -125,3 +125,12 @@ export function guideForTitle(title: string): ProductGuide | null {
 export function stageOf(title: string): StageKey | null {
   return guideForTitle(title)?.stage ?? null
 }
+
+export const HEADLINES: Record<StageKey, { kicker: string; big: string }> = {
+  before: { kicker: 'Planning your session', big: 'Plan it before you sit.' },
+  during: { kicker: 'In the studio', big: 'Built for the workstation.' },
+  wash: { kicker: 'The first step', big: 'Start clean. Heal right.' },
+  healing: { kicker: 'The healing weeks', big: 'The weeks that matter most.' },
+  healed: { kicker: 'Long-term care', big: 'Keep healed ink sharp.' },
+  piercing: { kicker: 'Piercing aftercare', big: 'Hands off. Done right.' },
+}
