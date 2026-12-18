@@ -12,6 +12,8 @@ import { ZS_CATALOGUE, ZS_TONES, SITE_URL, shopifyForZsSlug, zsCollection, zsFor
 import type { ShopifyProduct } from '@/lib/types'
 import type { CSSProperties } from 'react'
 import { contentForTitle } from '@/lib/product-content'
+import ProductGuide from '@/components/ProductGuide'
+import { guideForTitle } from '@/lib/product-guide'
 
 export const revalidate = 60
 
@@ -80,9 +82,12 @@ export default async function ProductPage({ params }: { params: { handle: string
   const desc = (p.description || content.about.join(' ') || z?.description || '').trim()
   const lead = desc.length > 220 ? `${desc.slice(0, 217).trimEnd()}...` : desc
 
+  const guide = guideForTitle(p.title)
+  let allProducts: ShopifyProduct[] = []
   let related: ShopifyProduct[] = []
   try {
     const all = await getProducts(50)
+    allProducts = all
     related = all.filter((o) => o.handle !== p.handle && zsCollection(o.title) === cat).slice(0, 3)
     if (related.length < 3) {
       related = [...related, ...all.filter((o) => o.handle !== p.handle && !related.includes(o))].slice(0, 3)
@@ -110,6 +115,7 @@ export default async function ProductPage({ params }: { params: { handle: string
           url: `${SITE_URL}/products/${p.handle}`,
         },
       },
+      ...(guide ? [{ '@type': 'FAQPage', mainEntity: guide.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -178,6 +184,7 @@ export default async function ProductPage({ params }: { params: { handle: string
             </div>
           </div>
         </section>
+        <ProductGuide title={p.title} all={allProducts.map((o) => ({ handle: o.handle, title: o.title }))} />
         {related.length > 0 && (
           <section className="section product-related">
             <h2>Explore more.</h2>
