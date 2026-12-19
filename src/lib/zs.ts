@@ -41,6 +41,8 @@ const MATCH: Record<string, string[]> = {
 
 export function zsForTitle(title: string): ZsProduct | null {
   const t = title.toLowerCase()
+  // The 8% tube uses the same packaging as the 5%, so it shares its photos.
+  if (t.includes('rapid') && t.includes('8%')) return ZS_CATALOGUE.find((p) => p.slug === 'numb-rapid-cream-15g') ?? null
   for (const p of ZS_CATALOGUE) {
     const words = MATCH[p.slug]
     if (words && words.every((w) => t.includes(w))) return p
