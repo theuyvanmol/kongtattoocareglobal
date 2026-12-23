@@ -19,7 +19,7 @@ export async function GET() {
       return {
         id: id.slice(0, 6), first: Number(h.first || 0), last: Number(h.last || h.first || 0), cc: h.cc || '', city: h.city || '',
         device: h.device || '', browser: h.browser || '', os: h.os || '', source: h.source || 'Direct', medium: h.medium || 'Direct',
-        ref: h.ref || '', landing: h.landing || '/', pv: Number(h.pv || 1), pages,
+        ref: h.ref || '', landing: h.landing || '/', pv: Number(h.pv || 1), pages, cart: h.cart || '', cartv: Number(h.cartv || 0), cartat: Number(h.cartat || 0),
       }
     }).filter(v => v.first)
     return NextResponse.json({ visits })

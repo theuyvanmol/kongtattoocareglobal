@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { trackHit } from '@/lib/analytics'
+import { kvPipe } from '@/lib/kv'
 
 // Bot patterns to filter
 const BOT_RE = /bot|crawl|spider|slurp|search|fetch|curl|wget|python|java|go-http|cfnetwork|dataprovider|mediapartners|adsbot|facebookexternalhit|twitterbot|rogerbot|linkedinbot|embedly|quora|outbrain|screaming|ahrefs|moz|semrush|majestic|sistrix/i
@@ -18,6 +19,19 @@ export async function POST(req: NextRequest) {
     const { v, p, r, beat, u } = body
 
     if (!v || !p) return NextResponse.json({ ok: false })
+
+    // Cart update: remember what this visitor has in their cart (no personal details)
+    if (typeof body.cart === 'string') {
+      const id = String(v).slice(0, 40).replace(/[^a-zA-Z0-9]/g, '')
+      if (!id) return NextResponse.json({ ok: false })
+      const items = body.cart.slice(0, 240)
+      const val = Math.max(0, Math.min(Number(body.cv) || 0, 100000))
+      await kvPipe([
+        ['HSET', `kg:v:${id}`, 'cart', items, 'cartv', String(val), 'cartat', String(Math.floor(Date.now() / 1000))],
+        ['EXPIRE', `kg:v:${id}`, 60 * 60 * 24 * 30],
+      ])
+      return NextResponse.json({ ok: true })
+    }
 
     // Skip admin and api paths
     if (p.startsWith('/admin') || p.startsWith('/api')) return NextResponse.json({ ok: false })

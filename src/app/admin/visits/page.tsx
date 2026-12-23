@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 interface Visit {
   id: string; first: number; last: number; cc: string; city: string; device: string; browser: string; os: string
   source: string; medium: string; ref: string; landing: string; pv: number; pages: { t: number; p: string }[]
+  cart: string; cartv: number; cartat: number
 }
 
 const RANGES: [string, number][] = [['Last 24 hours', 86400], ['Last 7 days', 604800], ['Last 30 days', 2592000]]
@@ -48,6 +49,7 @@ export default function AdminVisits() {
   const list = useMemo(() => { const cut = Date.now() / 1000 - RANGES[range][1]; return visits.filter(v => v.last >= cut) }, [visits, range])
   const count = (f: (v: Visit) => string) => { const m: Record<string, number> = {}; list.forEach(v => { const k = f(v) || 'Unknown'; m[k] = (m[k] || 0) + 1 }); return Object.entries(m).sort((a, b) => b[1] - a[1]) as [string, number][] }
   const live = list.filter(v => Date.now() / 1000 - v.last < 300).length
+  const carts = list.filter(v => v.cart)
   const mobile = list.filter(v => v.device === 'mobile').length
 
   return (
@@ -67,6 +69,7 @@ export default function AdminVisits() {
         <div className="adm-stat"><span>Visits</span><b>{list.length}</b></div>
         <div className="adm-stat"><span>On site now</span><b>{live}</b></div>
         <div className="adm-stat"><span>Mobile</span><b>{list.length ? Math.round((mobile / list.length) * 100) : 0}%</b></div>
+        <div className="adm-stat"><span>With items in cart</span><b>{carts.length}</b></div>
         <div className="adm-stat"><span>Pages per visit</span><b>{list.length ? (list.reduce((s, v) => s + v.pv, 0) / list.length).toFixed(1) : '0'}</b></div>
       </div>
 
@@ -102,11 +105,12 @@ export default function AdminVisits() {
                           <td>{v.device ? v.device[0].toUpperCase() + v.device.slice(1) : ''} · {v.browser}{v.os ? ` · ${v.os}` : ''}</td>
                           <td><span className="adm-badge">{v.medium}</span> {v.source}</td>
                           <td style={{ overflowWrap: 'anywhere' }}>{v.landing}</td>
-                          <td>{v.pv}</td>
+                          <td>{v.pv}{v.cart ? <span className="adm-badge" style={{ marginLeft: 6 }} title={v.cart}>Cart £{v.cartv.toFixed(2)}</span> : null}</td>
                         </tr>
                         {open === key && (
                           <tr><td colSpan={6} style={{ background: '#ffffff08' }}>
                             <div className="adm-muted" style={{ marginBottom: 6 }}>Started {clock(v.first)}{v.ref ? ` · referrer ${v.ref}` : ''}</div>
+                            {v.cart && <div style={{ fontSize: 13, marginBottom: 6 }}><b>In cart:</b> {v.cart} (£{v.cartv.toFixed(2)}, updated {ago(v.cartat)})</div>}
                             {v.pages.length ? v.pages.map((p, i) => <div key={i} style={{ fontSize: 13 }}>{clock(p.t)} — {p.p}</div>) : <div>{v.landing}</div>}
                           </td></tr>
                         )}
