@@ -247,3 +247,6 @@ html.zs-motion .zs .tile .photo,html.zs-motion .zs .amb-photo,html.zs-motion .zs
 .zs .pg-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:10px}
 .zs .pg-cards li{flex:0 0 68%;scroll-snap-align:start}
 }
+
+/* Homepage hero headline in KONG green */
+.zs .hero .copy h1{color:#baff39}
