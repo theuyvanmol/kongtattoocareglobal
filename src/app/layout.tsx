@@ -5,6 +5,7 @@ import './globals.css'
 import '@/styles/zs.css'
 import { defaultMetadata } from '@/lib/metadata'
 import Tracker from '@/components/Tracker'
+import CartReminder from '@/components/CartReminder'
 
 const barlow = Barlow({
   subsets: ['latin'],
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={`${barlow.variable} ${barlowCondensed.variable}`}>
         <Tracker />
+        <CartReminder />
         {children}
 
         {GTM_ID ? (
