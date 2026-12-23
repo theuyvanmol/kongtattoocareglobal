@@ -55,6 +55,8 @@ export async function GET(req: Request) {
   const discounts = cur.reduce((t, s) => t + s.discount, 0)
   const byDay = new Map<string, number>()
   for (const s of cur) { const k = new Date(s.created * 1000).toISOString().slice(0, 10); byDay.set(k, (byDay.get(k) || 0) + s.total) }
+  const salesDaily: { date: string; revenue: number; orders: number }[] = []
+  for (let i = days - 1; i >= 0; i--) { const k = new Date((now - i * 86400) * 1000).toISOString().slice(0, 10); salesDaily.push({ date: k, revenue: byDay.get(k) || 0, orders: cur.filter(s => new Date(s.created * 1000).toISOString().slice(0, 10) === k).length }) }
   const bestDay = Array.from(byDay.entries()).sort((a, b) => b[1] - a[1])[0] || null
   const products = new Map<string, { qty: number; revenue: number }>()
   for (const o of orders.filter(o => o.created >= from)) {
@@ -110,8 +112,8 @@ export async function GET(req: Request) {
 
   return NextResponse.json({
     generated: new Date().toISOString(), days, notes, worked, recs,
-    traffic: ga && { totals: ga.totals, sources: ga.sources, pages: ga.pages, countries: ga.countries, monthly },
-    sales: { orders: cur.length, revenue, prevRevenue, change: revChange, aov: cur.length ? revenue / cur.length : 0, discounts, repeat, customers: buyers.size, conversion: conv, topProducts, countries: Array.from(countries.entries()).map(([country, n]) => ({ country, orders: n })).sort((a, b) => b.orders - a.orders).slice(0, 6) },
+    traffic: ga && { daily: ga.daily, totals: ga.totals, sources: ga.sources, pages: ga.pages, countries: ga.countries, monthly },
+    sales: { daily: salesDaily, orders: cur.length, revenue, prevRevenue, change: revChange, aov: cur.length ? revenue / cur.length : 0, discounts, repeat, customers: buyers.size, conversion: conv, topProducts, countries: Array.from(countries.entries()).map(([country, n]) => ({ country, orders: n })).sort((a, b) => b.orders - a.orders).slice(0, 6) },
     creatorCodes,
   })
 }
